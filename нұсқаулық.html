@@ -319,7 +319,7 @@
                target="_blank" rel="noopener noreferrer"
                onclick="event.stopPropagation(); closeSalePrompt()"
                class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 transition-colors">Иә</a>
-            <button type="button" onclick="event.stopPropagation(); closeSalePrompt()"
+            <button type="button" onclick="event.stopPropagation(); answerNoAndCloseSalePrompt()"
                     class="rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold py-3 px-4 transition-colors">Жоқ</button>
           </div>
         </div>
@@ -1138,6 +1138,7 @@
     let sceneElapsedMs = 0;
     let isPlaying = false;
     let isEnded = false;
+    let salePromptAnsweredNo = false;
     let isMuted = false;
     let isScrubbing = false;
     let audioUnlocked = false;
@@ -1894,21 +1895,33 @@
       if (prompt) prompt.classList.add('hidden');
     }
 
+    function answerNoAndCloseSalePrompt() {
+      salePromptAnsweredNo = true;
+      closeSalePrompt();
+    }
+
     function handleGuideExit() {
       const prompt = document.getElementById('board-sale-prompt');
 
-      // Видео толық аяқталмай тұрып X басылса, плата туралы сұрақты көрсету.
-      if (!isEnded) {
+      // "Жоқ" жауабы берілмейінше шығу батырмасы да сұрақты қайта көрсетеді.
+      if (!salePromptAnsweredNo) {
         showSalePrompt();
         return;
       }
 
-      // Видео аяқталған соң сұрақ ашық тұрса, жауап берілгенше бетте қалу.
       if (prompt && !prompt.classList.contains('hidden')) return;
-
-      // Видео толық көріліп, "Жоқ" таңдалғаннан кейін X негізгі бетке шығарады.
       window.location.href = '/';
     }
+
+    // Браузердің/телефонның артқа қайту батырмасын да бақылау.
+    // "Жоқ" таңдалмайынша беттен кетуге жол бермейміз.
+    history.pushState({ guideStay: true }, '', location.href);
+    window.addEventListener('popstate', () => {
+      if (!salePromptAnsweredNo) {
+        showSalePrompt();
+        history.pushState({ guideStay: true }, '', location.href);
+      }
+    });
 
     function playVideo(autoStart = false) {
       if (isEnded) {
