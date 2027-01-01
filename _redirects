@@ -1,2 +1,3 @@
 _redirects
-/plata /plata.html 200
+/plata /нұсқаулық.html 200
+/plata/ /нұсқаулық.html 200
