@@ -306,6 +306,25 @@
         </button>
       </div>
 
+      <!-- Видео аяқталғаннан кейін плата туралы сұрақ -->
+      <div id="board-sale-prompt" class="hidden absolute inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
+           onclick="event.stopPropagation()">
+        <div class="w-full max-w-sm rounded-3xl bg-white text-zinc-900 shadow-2xl p-6 sm:p-7 text-center"
+             onclick="event.stopPropagation()">
+          <div class="mx-auto mb-4 w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">?</div>
+          <h2 class="text-xl sm:text-2xl font-bold">Плата сатасыз ба?</h2>
+          <p class="mt-2 text-sm text-zinc-500">Жауап беру үшін төмендегі батырманы таңдаңыз.</p>
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <a href="https://wa.me/77055406412?text=%D0%A1%D3%99%D0%BB%D0%B5%D0%BC%D0%B5%D1%82%D1%81%D1%96%D0%B7%20%D0%B1%D0%B5%3F%20%D0%9F%D0%BB%D0%B0%D1%82%D0%B0%20%D1%81%D0%B0%D1%82%D1%83%20%D0%B1%D0%BE%D0%B9%D1%8B%D0%BD%D1%88%D0%B0%20%D1%85%D0%B0%D0%B1%D0%B0%D1%80%D0%BB%D0%B0%D1%81%D1%8B%D0%BF%20%D1%82%D2%B1%D1%80%D0%BC%D1%8B%D0%BD."
+               target="_blank" rel="noopener noreferrer"
+               onclick="event.stopPropagation(); closeSalePrompt()"
+               class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 transition-colors">Иә</a>
+            <button type="button" onclick="event.stopPropagation(); closeSalePrompt()"
+                    class="rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold py-3 px-4 transition-colors">Жоқ</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Файлды сүйреп тастағанда көрінетін қабат -->
       <div id="drop-overlay" class="hidden absolute inset-0 z-40 bg-emerald-950/55 backdrop-blur-[2px] flex items-center justify-center pointer-events-none p-6">
         <div class="rounded-2xl border-2 border-dashed border-emerald-300 bg-zinc-900/80 px-6 py-4 text-center text-white shadow-xl">
@@ -1603,6 +1622,7 @@
         updatePlayButtonsUI();
         renderVisualFrame();
         showCenterOverlay('replay');
+        showSalePrompt();
       });
 
       voiceAudio.addEventListener('error', () => {
@@ -1833,6 +1853,7 @@
             updatePlayButtonsUI();
             renderVisualFrame();
             showCenterOverlay('replay');
+            showSalePrompt();
             return;
           }
         }
@@ -1861,6 +1882,16 @@
 
     function hideCenterOverlay() {
       document.getElementById('center-overlay').classList.add('hidden');
+    }
+
+    function showSalePrompt() {
+      const prompt = document.getElementById('board-sale-prompt');
+      if (prompt) prompt.classList.remove('hidden');
+    }
+
+    function closeSalePrompt() {
+      const prompt = document.getElementById('board-sale-prompt');
+      if (prompt) prompt.classList.add('hidden');
     }
 
     function playVideo(autoStart = false) {
