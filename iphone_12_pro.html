@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone 12 Pro | 128 GB - Сатылады</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #000000;
+            background-image: radial-gradient(circle at 50% -20%, rgba(10, 132, 255, 0.14), transparent 55%),
+                              radial-gradient(circle at 90% 80%, rgba(191, 90, 242, 0.08), transparent 45%);
+            color: #f5f5f7;
+        }
+        .glass-card {
+            background: rgba(28, 28, 30, 0.72);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+        .apple-tile {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="text-[#f5f5f7] antialiased min-h-screen flex flex-col selection:bg-blue-500/30">
+
+    <!-- Жоғарғы навигация -->
+    <header class="bg-black/70 backdrop-blur-2xl sticky top-0 z-50 border-b border-white/[0.08]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <i class="fa-brands fa-apple text-xl text-white"></i>
+                <span class="font-semibold text-[15px] tracking-tight text-white">iPhone 12 Pro</span>
+                <span class="hidden sm:inline-block text-xs text-[#86868b] border-l border-white/15 pl-2.5">128 GB</span>
+            </div>
+            <div class="flex items-center space-x-2.5">
+                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full mr-1.5 animate-pulse"></span>
+                    Қолда бар
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Негізгі контент -->
+    <main class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <!-- Hero бөлімі -->
+        <div class="text-center mb-8 sm:mb-10">
+            <h1 class="text-4xl sm:text-6xl font-bold text-white tracking-tight leading-tight">
+                iPhone 12 Pro <span class="text-[#86868b] font-light">128 GB</span>
+            </h1>
+            <p class="text-sm sm:text-base text-[#86868b] mt-3 tracking-wide">АКБ 100% &bull; iCloud таза &bull; SIM-карта оқиды</p>
+        </div>
+
+        <div class="glass-card rounded-[2.25rem] shadow-2xl overflow-hidden border border-white/[0.09] p-5 sm:p-8 lg:p-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                
+                <!-- Сол жақ: Суреттер галереясы (sticky) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col">
+                    <div class="relative rounded-[1.75rem] overflow-hidden bg-black shadow-2xl aspect-[4/4.3] mb-4 group border border-white/[0.08]">
+                        <img id="mainImage" 
+                             src="https://placehold.co/600x650/0a0a0c/f5f5f7?text=iPhone+12+Pro%0A%D0%90%D0%BB%D0%B4%D1%8B%D2%A3%D2%93%D1%8B+%D0%BA%D3%A9%D1%80%D1%96%D0%BD%D1%96%D1%81" 
+                             alt="iPhone 12 Pro" 
+                             class="w-full h-full object-cover transition-all duration-500 group-hover:scale-[1.03]">
+                        <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-xl text-white text-[11px] font-semibold px-3 py-1.5 rounded-full border border-white/15">
+                            128 GB
+                        </div>
+                    </div>
+                    
+                    <!-- Кіші суреттер (Thumbnails) -->
+                    <div id="thumbnailsGrid" class="grid grid-cols-4 gap-3">
+                        <button onclick="changeImage('https://placehold.co/600x650/0a0a0c/f5f5f7?text=iPhone+12+Pro%0A%D0%90%D0%BB%D0%B4%D1%8B%D2%A3%D2%93%D1%8B+%D0%BA%D3%A9%D1%80%D1%96%D0%BD%D1%96%D1%81', this)" 
+                                class="thumb-btn ring-2 ring-[#0a84ff] rounded-2xl overflow-hidden aspect-square bg-black transition-all border border-white/10">
+                            <img src="https://placehold.co/150x150/0a0a0c/f5f5f7?text=Алды" alt="Алды" class="w-full h-full object-cover">
+                        </button>
+                        <button onclick="changeImage('https://placehold.co/600x650/1c1c1e/f5f5f7?text=iPhone+12+Pro%0A%D0%90%D1%80%D1%82%D2%9B%D1%8B+%D0%BA%D3%A9%D1%80%D1%96%D0%BD%D1%96%D1%81', this)" 
+                                class="thumb-btn opacity-60 hover:opacity-100 rounded-2xl overflow-hidden aspect-square bg-black transition-all border border-white/10">
+                            <img src="https://placehold.co/150x150/1c1c1e/f5f5f7?text=Арты" alt="Арты" class="w-full h-full object-cover">
+                        </button>
+                        <button onclick="changeImage('https://placehold.co/600x650/450a0a/fca5a5?text=%D0%9A%D0%BE%D1%80%D0%BF%D1%83%D1%81%D1%82%D0%B0%D2%93%D1%8B+%D1%81%D1%8B%D0%BD%D1%8B%D2%9B%0A(%D0%A4%D0%BE%D1%82%D0%BE%D0%B4%D0%B0+%D0%BA%D3%A9%D1%80%D1%81%D0%B5%D1%82%D1%96%D0%BB%D0%B3%D0%B5%D0%BD)', this)" 
+                                class="thumb-btn opacity-60 hover:opacity-100 rounded-2xl overflow-hidden aspect-square bg-black transition-all relative border border-white/10">
+                            <img src="https://placehold.co/150x150/450a0a/fca5a5?text=Сынық" alt="Сынық" class="w-full h-full object-cover">
+                            <span class="absolute bottom-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full shadow-sm"></span>
+                        </button>
+                        <button onclick="changeImage('https://placehold.co/600x650/022c22/34d399?text=%D0%90%D0%9A%D0%91:+100%25%0AiCloud:+%D0%A2%D0%B0%D0%B7%D0%B0', this)" 
+                                class="thumb-btn opacity-60 hover:opacity-100 rounded-2xl overflow-hidden aspect-square bg-black transition-all border border-white/10">
+                            <img src="https://placehold.co/150x150/022c22/34d399?text=АКБ+100%" alt="АКБ" class="w-full h-full object-cover">
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-[#86868b] mt-4 text-center">
+                        <i class="fa-solid fa-circle-info mr-1"></i> Барлық фотосуреттер құрылғының нақты күйін көрсетеді.
+                    </p>
+                </div>
+
+                <!-- Оң жақ: Bento Grid сипаттама, аудио және баға -->
+                <div class="lg:col-span-7 flex flex-col space-y-6">
+                    <!-- Негізгі 4 көрсеткіш (Bento Grid) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="apple-tile rounded-2xl p-3.5 text-center">
+                            <div class="w-9 h-9 mx-auto rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-base mb-2">
+                                <i class="fa-solid fa-battery-full"></i>
+                            </div>
+                            <p class="text-[11px] text-[#86868b]">АКБ күйі</p>
+                            <p class="text-base font-bold text-white mt-0.5">100%</p>
+                        </div>
+                        <div class="apple-tile rounded-2xl p-3.5 text-center">
+                            <div class="w-9 h-9 mx-auto rounded-xl bg-[#0a84ff]/15 text-[#0a84ff] flex items-center justify-center text-base mb-2">
+                                <i class="fa-solid fa-cloud"></i>
+                            </div>
+                            <p class="text-[11px] text-[#86868b]">iCloud</p>
+                            <p class="text-base font-bold text-white mt-0.5">Таза</p>
+                        </div>
+                        <div class="apple-tile rounded-2xl p-3.5 text-center">
+                            <div class="w-9 h-9 mx-auto rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-base mb-2">
+                                <i class="fa-solid fa-sim-card"></i>
+                            </div>
+                            <p class="text-[11px] text-[#86868b]">SIM-карта</p>
+                            <p class="text-sm font-bold text-emerald-400 mt-0.5">Оқиды</p>
+                        </div>
+                        <div class="apple-tile rounded-2xl p-3.5 text-center">
+                            <div class="w-9 h-9 mx-auto rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-base mb-2">
+                                <i class="fa-solid fa-wifi opacity-70"></i>
+                            </div>
+                            <p class="text-[11px] text-[#86868b]">Wi-Fi</p>
+                            <p class="text-sm font-bold text-rose-400 mt-0.5">Оқымайды</p>
+                        </div>
+                    </div>
+
+                    <!-- Жағдайы -->
+                    <div class="apple-tile rounded-2xl p-5">
+                        <h2 class="text-xs font-semibold text-[#86868b] uppercase tracking-wider mb-3">Құрылғы жағдайы</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#e5e5ea]">
+                            <div class="flex items-center bg-black/30 rounded-xl px-3.5 py-2.5 border border-white/5">
+                                <i class="fa-solid fa-screwdriver-wrench text-[#0a84ff] mr-2.5"></i>
+                                <span><strong class="text-white">АКБ ауыстырылған</strong> (100%)</span>
+                            </div>
+                            <div class="flex items-center bg-black/30 rounded-xl px-3.5 py-2.5 border border-white/5">
+                                <i class="fa-solid fa-mobile-screen text-[#64d2ff] mr-2.5"></i>
+                                <span><strong class="text-white">Дисплей ауыстырылған</strong></span>
+                            </div>
+                        </div>
+                        <div class="mt-2.5 flex items-center text-amber-300 bg-amber-500/10 px-3.5 py-2.5 rounded-xl border border-amber-500/20 text-sm">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-2.5"></i>
+                            <span><strong>Корпуста сынық бар</strong> (фотода көрсетілген)</span>
+                        </div>
+                    </div>
+
+                    <!-- Wi-Fi және Аудио бөлімі -->
+                    <div class="apple-tile rounded-2xl p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
+                            <h3 class="text-xs font-semibold text-[#86868b] uppercase tracking-wider flex items-center">
+                                <i class="fa-solid fa-circle-info text-[#0a84ff] mr-2"></i>
+                                Желі және байланыс туралы толығырақ
+                            </h3>
+                            <span class="text-[11px] text-[#64d2ff] font-medium">Дауыстық түсініктеме бар</span>
+                        </div>
+
+                        <!-- Аудио түсініктеме -->
+                        <div class="bg-black/45 border border-white/10 rounded-xl p-3.5 mb-4">
+                            <div class="flex items-center space-x-2 text-xs text-[#0a84ff] mb-2 font-medium">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span id="pageAudioTitle">Дауыстық түсініктемені тыңдау:</span>
+                            </div>
+                            <audio id="pageAudioPlayer" controls class="w-full h-9 rounded-lg">
+                                <source src="ElevenLabs_2027-01-01T17_15_05_Roger - Laid-Back, Casual, Resonant_pre_s50_sim75_v4.mp3" type="audio/mpeg">
+                                Сіздің браузеріңіз аудио ойнатуды қолдамайды.
+                            </audio>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <!-- Wi-Fi шектеулері -->
+                            <div class="bg-rose-500/5 border border-rose-500/15 rounded-xl p-3.5 space-y-2">
+                                <p class="font-semibold text-rose-400 flex items-center">
+                                    <i class="fa-solid fa-wifi mr-1.5 opacity-70"></i> Wi-Fi (Істемейді)
+                                </p>
+                                <ul class="space-y-1.5 text-[#d1d1d6]">
+                                    <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-400 mr-2 mt-0.5 shrink-0"></i><span>Wi-Fi желілерін таппайды</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-400 mr-2 mt-0.5 shrink-0"></i><span>Үйдегі немесе қоғамдық Wi-Fi желісіне қосыла алмайды</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-400 mr-2 mt-0.5 shrink-0"></i><span>Сымсыз интернетті пайдалану мүмкіндігі болмайды</span></li>
+                                </ul>
+                            </div>
+                            <!-- SIM-карта мүмкіндіктері -->
+                            <div class="bg-emerald-500/5 border border-emerald-500/15 rounded-xl p-3.5 space-y-2">
+                                <p class="font-semibold text-emerald-400 flex items-center">
+                                    <i class="fa-solid fa-sim-card mr-1.5"></i> SIM-карта (Істейді)
+                                </p>
+                                <ul class="space-y-1.5 text-[#d1d1d6]">
+                                    <li class="flex items-start"><i class="fa-solid fa-check text-emerald-400 mr-2 mt-0.5 shrink-0"></i><span>SIM-карта арқылы мобильді интернетті пайдалануға болады</span></li>
+                                    <li class="flex items-start"><i class="fa-solid fa-check text-emerald-400 mr-2 mt-0.5 shrink-0"></i><span>Қоңырау шалуға және SMS жіберуге болады</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Бағасы бөлімі -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <h2 class="text-sm font-semibold text-white flex items-center">
+                                    <i class="fa-solid fa-tags text-[#0a84ff] mr-2"></i> Бағасы және шарттары
+                                </h2>
+                                <button onclick="openBoardModal()" class="text-[11px] font-medium text-[#64d2ff] hover:text-white bg-[#0a84ff]/15 hover:bg-[#0a84ff]/25 border border-[#0a84ff]/30 px-2.5 py-1 rounded-full transition-colors flex items-center">
+                                    <i class="fa-regular fa-circle-question mr-1"></i> Плата деген не?
+                                </button>
+                            </div>
+                            <span class="text-xs font-medium text-[#bf5af2] bg-[#bf5af2]/15 border border-[#bf5af2]/20 px-3 py-1 rounded-full flex items-center">
+                                <i class="fa-solid fa-handshake mr-1.5"></i> Келісім бар!
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- 1-нұсқа -->
+                            <label class="block cursor-pointer h-full">
+                                <input type="radio" name="priceOption" value="35 000 ₸ + 128 GB плата (4 дана)" checked class="peer sr-only" onchange="updateSelectedOption(this.value)">
+                                <div class="h-full p-4 rounded-2xl apple-tile peer-checked:border-[#0a84ff] peer-checked:bg-[#0a84ff]/10 transition-all flex flex-col justify-between">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="w-8 h-8 rounded-lg bg-[#0a84ff]/15 text-[#0a84ff] flex items-center justify-center"><i class="fa-solid fa-microchip text-sm"></i></span>
+                                        <span class="bg-[#0a84ff]/20 text-[#64d2ff] text-[11px] font-semibold px-2.5 py-1 rounded-full">4 дана</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-white text-lg leading-snug">35 000 ₸</p>
+                                        <p class="text-xs text-[#d1d1d6] mt-0.5">+ 128 GB плата</p>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- 2-нұсқа -->
+                            <label class="block cursor-pointer h-full">
+                                <input type="radio" name="priceOption" value="35 000 ₸ + 256 GB плата (2 дана)" class="peer sr-only" onchange="updateSelectedOption(this.value)">
+                                <div class="h-full p-4 rounded-2xl apple-tile peer-checked:border-[#0a84ff] peer-checked:bg-[#0a84ff]/10 transition-all flex flex-col justify-between">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="w-8 h-8 rounded-lg bg-[#bf5af2]/15 text-[#bf5af2] flex items-center justify-center"><i class="fa-solid fa-microchip text-sm"></i></span>
+                                        <span class="bg-[#bf5af2]/20 text-[#da8fff] text-[11px] font-semibold px-2.5 py-1 rounded-full">2 дана</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-white text-lg leading-snug">35 000 ₸</p>
+                                        <p class="text-xs text-[#d1d1d6] mt-0.5">+ 256 GB плата</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Байланысу батырмалары -->
+                    <div class="pt-2 space-y-3">
+                        <button onclick="openOrderModal()" class="w-full bg-[#30d158] hover:bg-[#32d74b] active:scale-[0.98] text-black font-bold py-4 px-5 rounded-2xl shadow-lg shadow-[#30d158]/20 transition-all flex items-center justify-center space-x-2 text-base">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                            <span>WhatsApp арқылы жазу</span>
+                        </button>
+                        <div class="grid grid-cols-2 gap-3">
+                            <a href="tel:+77024824760" class="w-full bg-[#0a84ff] hover:bg-[#0077ed] active:scale-[0.98] text-white font-semibold py-3.5 px-4 rounded-2xl transition-all flex items-center justify-center space-x-2 text-sm shadow-lg shadow-[#0a84ff]/20">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>Қоңырау шалу</span>
+                            </a>
+                            <button onclick="copyAdText()" class="w-full bg-[#2c2c2e]/80 hover:bg-[#3a3a3c] active:scale-[0.98] text-white font-semibold py-3.5 px-4 rounded-2xl transition-all flex items-center justify-center space-x-2 text-sm border border-white/10">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Мәтінді көшіру</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Плата деген не? (Ашылды) терезесі -->
+    <div id="boardModal" class="fixed inset-0 bg-black/80 backdrop-blur-xl z-[60] hidden items-center justify-center p-4">
+        <div class="bg-[#1c1c1e] border border-white/15 rounded-3xl max-w-sm w-full p-8 shadow-2xl text-center relative">
+            <button onclick="closeBoardModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#2c2c2e] text-[#86868b] hover:text-white hover:bg-[#3a3a3c] flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-white tracking-tight">Ашылды</h3>
+        </div>
+    </div>
+
+    <!-- Тапсырыс / Келісу терезесі (Modal) -->
+    <div id="orderModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#1c1c1e] border border-white/10 rounded-3xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white">Сатушыға хабарласу</h3>
+                <button onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-[#2c2c2e] text-[#86868b] hover:text-white hover:bg-[#3a3a3c] flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-sm text-[#86868b] mb-3">Сіз таңдаған нұсқа:</p>
+            <div class="bg-[#0a84ff]/15 border border-[#0a84ff]/30 text-[#64d2ff] font-semibold text-sm p-3.5 rounded-2xl mb-4" id="modalSelectedOption">
+                35 000 ₸ + 128 GB плата (4 дана)
+            </div>
+            <p class="text-xs text-[#86868b] mb-5">Төмендегі батырманы басу арқылы дайын хабарламамен WhatsApp-қа өтесіз. Келісім бар!</p>
+            <button onclick="sendWhatsApp()" class="w-full bg-[#30d158] hover:bg-[#32d74b] text-black font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center space-x-2 transition-colors">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Хабарлама жіберу</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Хабарлама (Toast notification) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-[#2c2c2e] border border-white/10 text-white px-5 py-3 rounded-2xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2 text-sm">
+        <i class="fa-solid fa-check-circle text-[#30d158]"></i>
+        <span id="toastMessage">Көшірілді!</span>
+    </div>
+
+    <!-- Төменгі жағы -->
+    <footer class="bg-black border-t border-white/10 py-6 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 text-center text-xs text-[#86868b]">
+            © 2027 TechMarket. Барлық сипаттамалар сатушының мәліметі бойынша көрсетілген.
+        </div>
+    </footer>
+
+    <script>
+        let selectedOption = "35 000 ₸ + 128 GB плата (4 дана)";
+
+        // Суретті ауыстыру функциясы
+        function changeImage(src, btn) {
+            const mainImg = document.getElementById('mainImage');
+            mainImg.style.opacity = '0.5';
+            setTimeout(() => {
+                mainImg.src = src;
+                mainImg.style.opacity = '1';
+            }, 150);
+
+            document.querySelectorAll('.thumb-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-[#0a84ff]', 'opacity-100');
+                b.classList.add('opacity-60');
+            });
+            btn.classList.remove('opacity-60');
+            btn.classList.add('ring-2', 'ring-[#0a84ff]', 'opacity-100');
+        }
+
+        // Таңдалған баға нұсқасын жаңарту
+        function updateSelectedOption(val) {
+            selectedOption = val;
+            document.getElementById('modalSelectedOption').textContent = val;
+        }
+
+        // Плата деген не? терезесін ашу/жабу
+        function openBoardModal() {
+            const modal = document.getElementById('boardModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBoardModal() {
+            const modal = document.getElementById('boardModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Модальды терезені ашу/жабу
+        function openOrderModal() {
+            const modal = document.getElementById('orderModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeOrderModal() {
+            const modal = document.getElementById('orderModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // WhatsApp-қа өту
+        function sendWhatsApp() {
+            const phone = "77055406412"; 
+            const text = `Сәлеметсіз бе! iPhone 12 Pro (128 GB) бойынша хабарласып тұрмын. Маған мына нұсқа қызықты: ${selectedOption}. Келісуге бола ма?`;
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+            closeOrderModal();
+        }
+
+        // Мәтінді буферге көшіру
+        function copyAdText() {
+            const adText = `📱 iPhone 12 | 128 GB
+
+🔋 АКБ сыйымдылығы: 100%
+☁️ iCloud: таза
+🔧 АКБ ауыстырылған
+🖥️ Дисплей ауыстырылған
+📌 Корпуста сынық бар (фотода көрсетілген)
+
+✅ SIM-карта оқиды
+❌ Wi-Fi оқымайды
+
+💰 Бағасы:
+
+🔹 35 000 ₸ + 128 GB плата ─────────── 4 дана
+
+НЕМЕСЕ
+
+🔹 35 000 ₸ + 256 GB плата ─────────── 2 дана
+
+🤝 Келісім бар!`;
+
+            const textArea = document.createElement("textarea");
+            textArea.value = adText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Хабарландыру мәтіні көшірілді!");
+            } catch (err) {
+                showToast("Көшіру мүмкін болмады");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Хабарлама көрсету
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
