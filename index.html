@@ -412,13 +412,43 @@
         </button>
       </div>
 
-    <!-- Барлық файл сақталғаннан кейін тек қажет кезде ауыстыруға арналған жоғарғы сол жақтағы шағын сілтеме -->
-    <div id="photo-change-wrap" class="hidden fixed top-3.5 left-3.5 z-30">
+    <!-- Фото мен дауыс файлдарын кез келген уақытта қайта таңдауға арналған батырма -->
+    <div id="photo-change-wrap" class="fixed top-3.5 left-3.5 z-30">
       <button type="button" onclick="togglePhotoPickerPanel()"
-              class="px-3 py-1.5 rounded-full bg-white/85 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-900 backdrop-blur-sm border border-zinc-200/80 dark:border-zinc-700/80 shadow-xs text-[11px] font-medium text-zinc-600 dark:text-zinc-300 transition-colors">
-        Баптау
+              class="px-3 py-1.5 rounded-full bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-900 backdrop-blur-sm border border-zinc-200/80 dark:border-zinc-700/80 shadow-sm text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 transition-colors">
+        Фото/дауыс таңдау
       </button>
     </div>
+
+    <!-- Плата туралы қысқаша түсіндірме -->
+    <button type="button" onclick="toggleBoardInfo(true)"
+            class="fixed top-3.5 right-3.5 z-30 px-3 py-1.5 rounded-full bg-zinc-900/90 text-white hover:bg-zinc-800 shadow-sm text-[11px] font-semibold backdrop-blur-sm">
+      Плата не?
+    </button>
+
+    <section id="board-info-panel" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
+             role="dialog" aria-modal="true" aria-labelledby="board-info-title" onclick="if(event.target===this) toggleBoardInfo(false)">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 p-5 shadow-2xl">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <h2 id="board-info-title" class="text-lg font-bold">Плата деген не?</h2>
+          <button type="button" onclick="toggleBoardInfo(false)" aria-label="Жабу"
+                  class="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">✕</button>
+        </div>
+        <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+          Плата — телефонның негізгі электрондық бөлігі. Оның үстінде телефонның жұмысын басқаратын маңызды микросхемалар мен жад орналасады.
+        </p>
+        <div class="mt-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3">
+          <p class="text-sm font-semibold text-emerald-800 dark:text-emerald-300">Бізге керегі — негізгі плата ғана.</p>
+          <p class="mt-1 text-xs leading-relaxed text-emerald-800/80 dark:text-emerald-200/80">
+            Батарея, экран, артқы қақпақ және төменгі қосымша плата қажет емес. Платаның алдыңғы және артқы жағын анық түсіріңіз.
+          </p>
+        </div>
+        <button type="button" onclick="toggleBoardInfo(false)"
+                class="mt-4 w-full rounded-xl bg-zinc-900 dark:bg-emerald-600 text-white py-3 text-sm font-semibold">
+          Түсінікті
+        </button>
+      </div>
+    </section>
 
     <!-- Жасырын файл таңдаушылар (base64 қолданылмайды, URL.createObjectURL арқылы) -->
     <input id="input-front" type="file" accept="image/*" class="hidden" aria-label="Алдыңғы плата фотосын таңдау" />
@@ -865,6 +895,12 @@
       updatePhotoPickerUI();
     }
 
+    function toggleBoardInfo(show) {
+      const panel = document.getElementById('board-info-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden', !show);
+    }
+
     function openAudioPicker() {
       const input = document.getElementById('input-audio');
       if (input) input.click();
@@ -905,11 +941,8 @@
         bar.classList.add('hidden');
       }
 
-      if (anyManual && frontOk && backOk && voiceOk) {
-        changeWrap.classList.remove('hidden');
-      } else {
-        changeWrap.classList.add('hidden');
-      }
+      // Медиа таңдау батырмасы файлдар толық болса да әрдайым көрініп тұрады.
+      changeWrap.classList.remove('hidden');
 
       if (statusText) {
         const savedCount = (savedInDb.front ? 1 : 0) + (savedInDb.back ? 1 : 0) + (savedInDb.audio ? 1 : 0);
