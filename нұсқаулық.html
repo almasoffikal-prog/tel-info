@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Плата сатушыға арналған нұсқаулық</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Қазақ кириллицасын толық қолдайтын Inter қарпі -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Жүйелік жарық/қараңғы режим және қаріп баптауы
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Видео бүкіл экранды толық алып, артық сырғу болмауы үшін */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* 3D аудару анимациясына арналған перспектива мен бет жасыру */
+    .flip-scene {
+      perspective: 1200px;
+    }
+    .flip-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      /* 3D айналдыру ішіндегі mix-blend-multiply фотосының браузерде жоғалып кетпеуі үшін */
+      isolation: isolate;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Видео жарық сканері / назар шеңберінің жұмсақ тынысы */
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.03); }
+    }
+    .focus-pulse {
+      animation: softPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Сурет үстіндегі жеңіл жылтыр сызық */
+    .scan-beam {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(16, 185, 129, 0.14) 50%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Уақыт жолағының тегіс нүктесі */
+    .scrubber-handle {
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .scrubber-area:hover .scrubber-handle,
+    .scrubber-area:active .scrubber-handle {
+      transform: translate(-50%, -50%) scale(1.25);
+      opacity: 1;
+    }
+
+    /* Нақты фотоны сүйреп әкеліп тастаған кездегі жиек */
+    .drop-active {
+      outline: 3px dashed #10b981;
+      outline-offset: -6px;
+    }
+  </style>
+</head>
+<body class="bg-white text-zinc-900 dark:text-zinc-100 font-sans antialiased w-screen h-[100dvh] overflow-hidden">
+
+  <!-- ТОЛЫҚ ЭКРАНДЫ МИНИМАЛИСТІК ВИДЕО ОЙНАТҚЫШ -->
+  <main class="relative w-full h-full overflow-hidden">
+
+    <!-- Толық экранды видео аймағы -->
+    <div id="video-frame"
+         class="relative w-full h-full overflow-hidden bg-white select-none cursor-pointer touch-manipulation">
+
+      <!-- === ВИДЕО САХНА ҚАБАТЫ (requestAnimationFrame арқылы басқарылады) === -->
+      <div id="video-canvas" class="absolute inset-0 bg-gradient-to-b from-white via-zinc-50/70 to-zinc-100/80 overflow-hidden">
+
+        <!-- САХНА 1: Бүтін телефон -> Тек негізгі плата -->
+        <div id="scene-intro" class="video-scene absolute inset-0 flex items-center justify-center p-4 sm:p-10 pb-20 sm:pb-24 opacity-0 pointer-events-none">
+          <div class="w-full max-w-xl sm:max-w-2xl lg:max-w-3xl flex items-center justify-center gap-3 sm:gap-9">
+            <!-- Телефон нобайы (керек емес) -->
+            <div id="intro-phone" class="flex flex-col items-center gap-2 shrink-0 will-change-transform">
+              <div class="relative w-24 h-44 sm:w-32 sm:h-56 rounded-[24px] border-[3px] border-zinc-300 bg-white shadow-sm p-2.5 flex flex-col justify-between">
+                <div class="w-10 h-1.5 rounded-full bg-zinc-200 mx-auto"></div>
+                <div class="w-full h-20 sm:h-24 rounded-lg border-2 border-dashed border-emerald-500/80 bg-emerald-500/10 flex items-center justify-center">
+                  <span class="text-[10px] sm:text-xs font-semibold text-emerald-700">Плата</span>
+                </div>
+                <div class="w-12 h-9 sm:w-16 sm:h-11 rounded-md bg-zinc-100 mx-auto"></div>
+                <span id="intro-x" class="absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow-sm opacity-0">✕</span>
+              </div>
+              <span class="text-[11px] sm:text-xs font-medium text-zinc-500">Бүтін телефон</span>
+            </div>
+
+            <!-- Ортадағы бағыттаушы -->
+            <div id="intro-arrow" class="text-zinc-400 text-xl sm:text-2xl font-medium shrink-0 will-change-transform">→</div>
+
+            <!-- Бөлініп шығатын нақты плата суреті -->
+            <div id="intro-board" class="flex flex-col items-center gap-2 flex-1 min-w-0 max-w-[16rem] sm:max-w-[21rem] lg:max-w-[26rem] will-change-transform">
+              <div class="relative w-full aspect-[4/3] flex items-center justify-center">
+                <div data-board-slot="front" class="w-full h-full flex items-center justify-center"></div>
+                <span id="intro-check" class="absolute top-1 right-1 w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shadow-sm opacity-0">✓</span>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-emerald-700">Тек плата</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- САХНА 2 + 3: 3D АУДАРУМЕН НАҚТЫ АЛДЫҢҒЫ ЖӘНЕ АРТҚЫ ЖАҒЫ -->
+        <div id="scene-boards" class="video-scene absolute inset-0 flex items-center justify-center p-5 sm:p-10 pb-20 sm:pb-24 opacity-0 pointer-events-none flip-scene">
+          <!-- Ken Burns жақындату/жылжу орауышы -->
+          <div id="boards-camera" class="relative w-full h-full max-w-[min(88vw,780px)] max-h-[min(72dvh,560px)] flex items-center justify-center will-change-transform">
+            <!-- 3D айналатын карточка -->
+            <div id="boards-flip-card" class="flip-card relative w-full h-full">
+              <!-- Алдыңғы жағы (плата беті жағы.webp) -->
+              <div class="flip-face absolute inset-0 flex items-center justify-center rounded-2xl bg-white p-2 sm:p-4">
+                <div data-board-slot="front" class="w-full h-full flex items-center justify-center"></div>
+              </div>
+              <!-- Артқы жағы (платаның артқы жағы.webp) -->
+              <div class="flip-face flip-back absolute inset-0 flex items-center justify-center rounded-2xl bg-white p-2 sm:p-4">
+                <div data-board-slot="back" class="w-full h-full flex items-center justify-center"></div>
+              </div>
+            </div>
+
+            <!-- Назар аудару жарық бұрыштары -->
+            <div id="boards-focus-box" class="absolute inset-[14%] rounded-2xl border-2 border-emerald-500/60 pointer-events-none opacity-0 focus-pulse"></div>
+            <!-- Жеңіл өтетін жарық жолағы -->
+            <div id="boards-scan" class="scan-beam absolute inset-y-6 w-24 left-0 opacity-0"></div>
+          </div>
+        </div>
+
+        <!-- САХНА 4: Керек емес бөлшектер -->
+        <div id="scene-skip" class="video-scene absolute inset-0 flex flex-col items-center justify-center p-6 sm:p-10 pb-20 sm:pb-24 opacity-0 pointer-events-none">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-2xl lg:max-w-4xl">
+            <div class="skip-item rounded-2xl border border-zinc-200 bg-white p-4 flex flex-col items-center gap-2.5 shadow-xs will-change-transform">
+              <div class="relative w-full flex items-center justify-center h-12">
+                <svg viewBox="0 0 80 44" class="w-16 h-10 text-zinc-400" aria-hidden="true">
+                  <rect x="6" y="13" width="68" height="18" rx="4" fill="#0f4d5e" opacity="0.35" />
+                  <rect x="30" y="25" width="20" height="9" rx="2" fill="#71717a" />
+                </svg>
+                <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-bold flex items-center justify-center">✕</span>
+              </div>
+              <span class="text-xs font-medium text-zinc-600 text-center">Төменгі плата</span>
+            </div>
+
+            <div class="skip-item rounded-2xl border border-zinc-200 bg-white p-4 flex flex-col items-center gap-2.5 shadow-xs will-change-transform">
+              <div class="relative w-full flex items-center justify-center h-12">
+                <svg viewBox="0 0 80 44" class="w-16 h-10" aria-hidden="true">
+                  <rect x="22" y="4" width="36" height="36" rx="5" fill="#52525b" opacity="0.45" />
+                  <rect x="34" y="1" width="12" height="4" rx="1" fill="#71717a" />
+                </svg>
+                <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-bold flex items-center justify-center">✕</span>
+              </div>
+              <span class="text-xs font-medium text-zinc-600">Батарея</span>
+            </div>
+
+            <div class="skip-item rounded-2xl border border-zinc-200 bg-white p-4 flex flex-col items-center gap-2.5 shadow-xs will-change-transform">
+              <div class="relative w-full flex items-center justify-center h-12">
+                <svg viewBox="0 0 80 44" class="w-16 h-10" aria-hidden="true">
+                  <rect x="24" y="3" width="32" height="38" rx="5" fill="#27272a" opacity="0.35" stroke="#71717a" stroke-width="1.5" />
+                  <line x1="30" y1="10" x2="49" y2="33" stroke="#a1a1aa" stroke-width="1.5" />
+                </svg>
+                <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-bold flex items-center justify-center">✕</span>
+              </div>
+              <span class="text-xs font-medium text-zinc-600">Экран</span>
+            </div>
+
+            <div class="skip-item rounded-2xl border border-zinc-200 bg-white p-4 flex flex-col items-center gap-2.5 shadow-xs will-change-transform">
+              <div class="relative w-full flex items-center justify-center h-12">
+                <svg viewBox="0 0 80 44" class="w-16 h-10" aria-hidden="true">
+                  <rect x="24" y="3" width="32" height="38" rx="5" fill="#71717a" opacity="0.25" stroke="#71717a" stroke-width="1.5" />
+                  <rect x="29" y="8" width="10" height="12" rx="2.5" fill="#52525b" opacity="0.55" />
+                </svg>
+                <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-bold flex items-center justify-center">✕</span>
+              </div>
+              <span class="text-xs font-medium text-zinc-600 text-center">Артқы қақпақ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- САХНА 5: Жағдайы маңызды емес + Екі жағын анық суретке түсіру -->
+        <div id="scene-any" class="video-scene absolute inset-0 flex flex-col items-center justify-center p-5 sm:p-10 pb-20 sm:pb-24 opacity-0 pointer-events-none">
+          <div id="any-badge" class="mb-3 sm:mb-4 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold tracking-tight will-change-transform">
+            Жағдайы маңызды емес • Екі жағын анық түсіріңіз
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 sm:gap-5 w-full max-w-xl lg:max-w-4xl items-center">
+            <!-- 1-сурет: Алдыңғы жағы -->
+            <div id="any-front-card" class="relative rounded-2xl border border-zinc-200 bg-white/90 p-2.5 sm:p-3.5 flex flex-col items-center gap-1.5 shadow-xs will-change-transform">
+              <div class="w-full aspect-[4/3] flex items-center justify-center">
+                <div data-board-slot="front" class="w-full h-full flex items-center justify-center"></div>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-zinc-700">1. Алдыңғы жағы</span>
+              <!-- Фото рамкасының бұрыштары -->
+              <span class="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-emerald-500/70 rounded-tl-xs"></span>
+              <span class="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-emerald-500/70 rounded-tr-xs"></span>
+            </div>
+
+            <!-- 2-сурет: Артқы жағы -->
+            <div id="any-back-card" class="relative rounded-2xl border border-zinc-200 bg-white/90 p-2.5 sm:p-3.5 flex flex-col items-center gap-1.5 shadow-xs will-change-transform">
+              <div class="w-full aspect-[4/3] flex items-center justify-center">
+                <div data-board-slot="back" class="w-full h-full flex items-center justify-center"></div>
+              </div>
+              <span class="text-[11px] sm:text-xs font-semibold text-zinc-700">2. Артқы жағы</span>
+              <!-- Фото рамкасының бұрыштары -->
+              <span class="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-emerald-500/70 rounded-tl-xs"></span>
+              <span class="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-emerald-500/70 rounded-tr-xs"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- САХНА 6: Платаны шеше алмаса — тек телефонның гигабайтын (GB) айту -->
+        <div id="scene-gb" class="video-scene absolute inset-0 flex flex-col items-center justify-center p-5 sm:p-10 pb-20 sm:pb-24 opacity-0 pointer-events-none">
+          <div id="gb-badge" class="mb-4 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold tracking-tight will-change-transform">
+            Платаны шеше алмасаңыз • тек GB айтыңыз
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-8 w-full max-w-xl lg:max-w-3xl">
+            <!-- Бүтін телефон нобайы -->
+            <div id="gb-phone" class="flex flex-col items-center gap-2 shrink-0 will-change-transform">
+              <div class="w-24 h-40 sm:w-28 sm:h-48 rounded-[22px] border-[3px] border-zinc-300 bg-white shadow-sm p-2.5 flex flex-col items-center justify-between">
+                <div class="w-9 h-1.5 rounded-full bg-zinc-200"></div>
+                <div class="flex flex-col items-center gap-1 text-center">
+                  <svg class="w-6 h-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                    <path d="M9 9h6v6H9z"></path>
+                    <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+                  </svg>
+                  <span class="text-[11px] font-bold text-zinc-800">Жад</span>
+                  <span class="text-[10px] text-zinc-500">Баптаулар</span>
+                </div>
+                <div class="w-10 h-1 rounded-full bg-zinc-200"></div>
+              </div>
+            </div>
+
+            <!-- Гигабайт (GB) нұсқалары -->
+            <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[260px]">
+              <div class="gb-chip rounded-2xl border-2 border-zinc-200 bg-white text-zinc-700 py-3.5 sm:py-4 px-3 text-center shadow-xs transition-colors duration-200 will-change-transform">
+                <span class="block text-base sm:text-lg font-bold tracking-tight">64 GB</span>
+              </div>
+              <div class="gb-chip rounded-2xl border-2 border-zinc-200 bg-white text-zinc-700 py-3.5 sm:py-4 px-3 text-center shadow-xs transition-colors duration-200 will-change-transform">
+                <span class="block text-base sm:text-lg font-bold tracking-tight">128 GB</span>
+              </div>
+              <div class="gb-chip rounded-2xl border-2 border-zinc-200 bg-white text-zinc-700 py-3.5 sm:py-4 px-3 text-center shadow-xs transition-colors duration-200 will-change-transform">
+                <span class="block text-base sm:text-lg font-bold tracking-tight">256 GB</span>
+              </div>
+              <div class="gb-chip rounded-2xl border-2 border-zinc-200 bg-white text-zinc-700 py-3.5 sm:py-4 px-3 text-center shadow-xs transition-colors duration-200 will-change-transform">
+                <span class="block text-base sm:text-lg font-bold tracking-tight">512 GB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Жоғарғы оң жақ дыбыс күйінің шағын белгісі -->
+      <div id="voice-indicator" class="absolute top-3.5 right-3.5 z-20 pointer-events-none px-2.5 py-1 rounded-full bg-white/85 backdrop-blur-sm border border-zinc-200/80 flex items-center gap-1.5 opacity-0 transition-opacity duration-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-[10px] font-medium text-zinc-700">Дауыс</span>
+      </div>
+
+      <!-- БРАУЗЕР АВТО-ДАУЫСТЫ БҰҒАТТАҒАНДА НЕ ВИДЕО АЯҚТАЛҒАНДА ШЫҒАТЫН БАТЫРМА -->
+      <div id="center-overlay" class="hidden absolute inset-0 z-30 bg-white/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <button id="center-action-btn" type="button" onclick="handleCenterAction(event)"
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-zinc-900/90 hover:bg-zinc-900 text-white shadow-xl flex items-center justify-center transition-transform active:scale-95">
+          <!-- Play белгісі -->
+          <svg id="center-icon-play" class="w-7 h-7 sm:w-8 sm:h-8 ml-1 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <!-- Replay белгісі -->
+          <svg id="center-icon-replay" class="hidden w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Файлды сүйреп тастағанда көрінетін қабат -->
+      <div id="drop-overlay" class="hidden absolute inset-0 z-40 bg-emerald-950/55 backdrop-blur-[2px] flex items-center justify-center pointer-events-none p-6">
+        <div class="rounded-2xl border-2 border-dashed border-emerald-300 bg-zinc-900/80 px-6 py-4 text-center text-white shadow-xl">
+          <p class="text-sm sm:text-base font-semibold">Плата фотоларын немесе MP3 дауысты осы жерге тастаңыз</p>
+          <p class="text-[11px] text-white/75 mt-1">Алдыңғы, артқы фото және дауыс автоматты орналасады</p>
+        </div>
+      </div>
+
+      <!-- ТӨМЕНГІ ВИДЕО БАСҚАРУ ЖОЛАҒЫ -->
+      <div id="controls-bar"
+           class="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-zinc-900/85 via-zinc-900/60 to-transparent px-4 sm:px-6 pt-6 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex flex-col gap-1"
+           onclick="event.stopPropagation()">
+
+        <!-- Сырғытылатын уақыт жолағы (Scrubber) -->
+        <div id="scrubber-area" class="scrubber-area relative w-full py-2 cursor-pointer touch-none" role="slider" aria-label="Видео уақытын жылжыту" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="relative w-full h-1 rounded-full bg-white/30 overflow-visible">
+            <div id="scrubber-fill" class="absolute inset-y-0 left-0 rounded-full bg-emerald-400" style="width: 0%;"></div>
+            <div id="scrubber-handle" class="scrubber-handle absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-white shadow-sm opacity-90 sm:opacity-0" style="left: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Батырмалар қатары: Play/Pause, Уақыт, Дыбыс, Қайталау -->
+        <div class="flex items-center justify-between text-white">
+          <div class="flex items-center gap-2">
+            <!-- Ойнату / Тоқтату -->
+            <button id="btn-play-pause" type="button" onclick="togglePlayPause()" aria-label="Ойнату немесе кідірту"
+                    class="w-9 h-9 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors">
+              <svg id="ctrl-icon-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <svg id="ctrl-icon-pause" class="hidden w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+              </svg>
+            </button>
+
+            <!-- Қайта бастау -->
+            <button type="button" onclick="restartVideo()" aria-label="Басынан қайталау"
+                    class="w-9 h-9 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+            </button>
+
+            <!-- Ағымдағы / Жалпы уақыт -->
+            <span id="time-display" class="text-[11px] sm:text-xs font-medium text-white/90 tabular-nums ml-1">0:00 / 0:36</span>
+          </div>
+
+          <!-- Дыбыс және толық экран батырмалары -->
+          <div class="flex items-center gap-1">
+            <!-- Дыбысты қосу / өшіру -->
+            <button id="btn-mute" type="button" onclick="toggleMute()" aria-label="Дыбысты қосу немесе өшіру"
+                    class="w-9 h-9 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors">
+              <svg id="ctrl-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="ctrl-sound-off" class="hidden w-4 h-4 text-white/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+
+            <!-- Браузердің толық экран режимін қосу / шығу -->
+            <button id="btn-fullscreen" type="button" onclick="toggleFullscreen()" aria-label="Толық экран режимі"
+                    class="w-9 h-9 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors">
+              <svg id="ctrl-fs-enter" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+              </svg>
+              <svg id="ctrl-fs-exit" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Қауіпсіздік туралы шағын ескерту -->
+        <p class="text-[10px] sm:text-[11px] text-center text-white/75 leading-tight pt-0.5">
+          Ескерту: батареяны теспеңіз, су тиген телефонды токқа қоспаңыз.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Жергілікті фото (.webp) не дауыс (.mp3) табылмағанда не баптау ашылғанда видео үстінен қалқып шығатын ықшам панель -->
+    <div id="photo-picker-bar" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-2xl max-h-[60dvh] overflow-y-auto rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-3 space-y-2.5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="btn-pick-front" type="button" onclick="openPhotoPicker('front')"
+                class="flex-1 min-w-[115px] max-w-[210px] px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-100 flex items-center justify-center gap-2 transition-colors touch-manipulation">
+          <span id="dot-front" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span class="truncate">Алдыңғы фото</span>
+        </button>
+
+        <button id="btn-pick-back" type="button" onclick="openPhotoPicker('back')"
+                class="flex-1 min-w-[115px] max-w-[210px] px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-100 flex items-center justify-center gap-2 transition-colors touch-manipulation">
+          <span id="dot-back" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span class="truncate">Артқы фото</span>
+        </button>
+
+        <button id="btn-pick-audio" type="button" onclick="openAudioPicker()"
+                class="flex-1 min-w-[115px] max-w-[210px] px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-100 flex items-center justify-center gap-2 transition-colors touch-manipulation">
+          <span id="dot-audio" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span class="truncate">Дауыс (MP3)</span>
+        </button>
+      </div>
+
+    <!-- Барлық файл сақталғаннан кейін тек қажет кезде ауыстыруға арналған жоғарғы сол жақтағы шағын сілтеме -->
+    <div id="photo-change-wrap" class="hidden fixed top-3.5 left-3.5 z-30">
+      <button type="button" onclick="togglePhotoPickerPanel()"
+              class="px-3 py-1.5 rounded-full bg-white/85 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-900 backdrop-blur-sm border border-zinc-200/80 dark:border-zinc-700/80 shadow-xs text-[11px] font-medium text-zinc-600 dark:text-zinc-300 transition-colors">
+        Баптау
+      </button>
+    </div>
+
+    <!-- Жасырын файл таңдаушылар (base64 қолданылмайды, URL.createObjectURL арқылы) -->
+    <input id="input-front" type="file" accept="image/*" class="hidden" aria-label="Алдыңғы плата фотосын таңдау" />
+    <input id="input-back" type="file" accept="image/*" class="hidden" aria-label="Артқы плата фотосын таңдау" />
+    <input id="input-audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="hidden" aria-label="ElevenLabs MP3 дауыс файлын таңдау" />
+
+  </main>
+
+  <script>
+    // ---------- 1. ПАЙДАЛАНУШЫНЫҢ ЕКІ НАҚТЫ ФОТО ФАЙЛЫ ----------
+    const BOARD_FILES = {
+      front: 'плата беті жағы.webp',
+      back: 'платаның артқы жағы.webp'
+    };
+
+    // Әртүрлі браузер/серверде кириллица мен бос орынды сенімді ашу нұсқалары
+    const BOARD_CANDIDATES = {
+      front: [BOARD_FILES.front, `./${BOARD_FILES.front}`, encodeURI(BOARD_FILES.front)],
+      back: [BOARD_FILES.back, `./${BOARD_FILES.back}`, encodeURI(BOARD_FILES.back)]
+    };
+
+    const imageAvailability = {
+      front: 'loading', // 'loading' | 'ok' | 'missing'
+      back: 'loading'
+    };
+
+    const resolvedSrc = {
+      front: BOARD_FILES.front,
+      back: BOARD_FILES.back
+    };
+
+    const manualSelected = {
+      front: false,
+      back: false
+    };
+
+    const blobUrls = {
+      front: null,
+      back: null
+    };
+
+    let pickerManuallyOpened = false;
+
+    // ---------- 1.1. МӘҢГІЛІК САҚТАУ (IndexedDB — фотолар мен MP3 үшін) ----------
+    const MEDIA_DB_NAME = 'plata_guide_media_v1';
+    const MEDIA_STORE_NAME = 'files';
+    const SYNC_STORAGE_KEY = 'plata_sync_cues_v1';
+    const savedInDb = { front: false, back: false, audio: false };
+    const savedFileNames = { front: '', back: '', audio: '' };
+    let cachedAudioBlob = null;
+    let clearConfirmArmed = false;
+    let clearConfirmTimer = null;
+
+    function openMediaDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        let settled = false;
+        const done = (db) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(db);
+        };
+        const timer = setTimeout(() => done(null), 1800);
+        try {
+          const req = window.indexedDB.open(MEDIA_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+              db.createObjectStore(MEDIA_STORE_NAME);
+            }
+          };
+          req.onsuccess = () => done(req.result);
+          req.onerror = () => done(null);
+          req.onblocked = () => done(null);
+        } catch (err) {
+          done(null);
+        }
+      });
+    }
+
+    async function saveMediaToDB(key, file) {
+      try {
+        const db = await openMediaDB();
+        if (!db || !file) return false;
+        // Safari/iOS браузерлерінде қайта ашқанда өшпеуі үшін ArrayBuffer-ден таза Blob жасаймыз
+        const fallbackType = key === 'audio' ? 'audio/mpeg' : 'image/webp';
+        const buffer = await file.arrayBuffer();
+        const blob = new Blob([buffer], { type: file.type || fallbackType });
+        const record = {
+          blob,
+          name: file.name || key,
+          type: blob.type,
+          size: blob.size,
+          savedAt: Date.now()
+        };
+        return await new Promise((resolve) => {
+          try {
+            const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+            tx.objectStore(MEDIA_STORE_NAME).put(record, key);
+            tx.oncomplete = () => {
+              savedInDb[key] = true;
+              savedFileNames[key] = record.name;
+              updatePhotoPickerUI();
+              resolve(true);
+            };
+            tx.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      } catch (err) {
+        console.warn('IndexedDB сақтау қатесі:', err);
+        return false;
+      }
+    }
+
+    async function loadMediaFromDB(key) {
+      try {
+        const db = await openMediaDB();
+        if (!db) return null;
+        return await new Promise((resolve) => {
+          try {
+            const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
+            const req = tx.objectStore(MEDIA_STORE_NAME).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function restoreSavedMedia() {
+      const keys = ['front', 'back', 'audio'];
+      const results = await Promise.all(keys.map((k) => loadMediaFromDB(k)));
+
+      if (results[0] && results[0].blob) {
+        savedInDb.front = true;
+        savedFileNames.front = results[0].name || '';
+        applyLocalPhotoFile('front', results[0].blob, true, results[0].name);
+      }
+      if (results[1] && results[1].blob) {
+        savedInDb.back = true;
+        savedFileNames.back = results[1].name || '';
+        applyLocalPhotoFile('back', results[1].blob, true, results[1].name);
+      }
+      if (results[2] && results[2].blob) {
+        savedInDb.audio = true;
+        savedFileNames.audio = results[2].name || '';
+        applyLocalAudioFile(results[2].blob, true, results[2].name, results[2].size);
+      }
+    }
+
+    async function clearAllSavedMedia() {
+      try {
+        const db = await openMediaDB();
+        if (db) {
+          await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+              tx.objectStore(MEDIA_STORE_NAME).clear();
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (e) {
+              resolve(false);
+            }
+          });
+        }
+      } catch (e) {}
+
+      try { localStorage.removeItem(SYNC_STORAGE_KEY); } catch (e) {}
+
+      ['front', 'back'].forEach((side) => {
+        if (blobUrls[side]) {
+          try { URL.revokeObjectURL(blobUrls[side]); } catch (e) {}
+          blobUrls[side] = null;
+        }
+        manualSelected[side] = false;
+        savedInDb[side] = false;
+        savedFileNames[side] = '';
+        imageAvailability[side] = 'loading';
+        resolvedSrc[side] = BOARD_FILES[side];
+      });
+
+      pauseVideo();
+      if (voiceBlobUrl) {
+        try { URL.revokeObjectURL(voiceBlobUrl); } catch (e) {}
+        voiceBlobUrl = null;
+      }
+      cachedAudioBlob = null;
+      voiceManualSelected = false;
+      savedInDb.audio = false;
+      savedFileNames.audio = '';
+      voiceAvailability = 'loading';
+      audioSignature = '';
+      syncMode = 'default';
+      currentSceneIdx = 0;
+      sceneElapsedMs = 0;
+      isEnded = false;
+      voiceAudio.removeAttribute('src');
+      try { voiceAudio.load(); } catch (e) {}
+
+      preloadBoardImages();
+      probeVoiceAudio(0);
+      populateBoardSlots();
+      updatePhotoPickerUI();
+      renderSyncTuner();
+      renderVisualFrame();
+    }
+
+    function handleClearSavedClick() {
+      const btn = document.getElementById('btn-clear-saved');
+      if (!btn) return;
+      if (!clearConfirmArmed) {
+        clearConfirmArmed = true;
+        btn.textContent = 'Нақты өшіру? (қайта басыңыз)';
+        btn.classList.add('text-rose-600', 'border-rose-400', 'dark:text-rose-400');
+        clearTimeout(clearConfirmTimer);
+        clearConfirmTimer = setTimeout(() => {
+          clearConfirmArmed = false;
+          btn.textContent = 'Сақталған файлдарды өшіру';
+          btn.classList.remove('text-rose-600', 'border-rose-400', 'dark:text-rose-400');
+        }, 4000);
+        return;
+      }
+      clearTimeout(clearConfirmTimer);
+      clearConfirmArmed = false;
+      btn.textContent = 'Сақталған файлдарды өшіру';
+      btn.classList.remove('text-rose-600', 'border-rose-400', 'dark:text-rose-400');
+      clearAllSavedMedia();
+    }
+
+    // SVG сурет орнына нақты фото әлі жүктелмегенін көрсететін таза карточка
+    function getMissingPhotoUI(side) {
+      const title = side === 'front' ? 'Алдыңғы фото' : 'Артқы фото';
+      const fileName = BOARD_FILES[side];
+      return `
+        <div class="w-full h-full max-w-[320px] max-h-[220px] rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/90 px-4 py-3 flex flex-col items-center justify-center text-center gap-1.5">
+          <svg class="w-7 h-7 sm:w-8 sm:h-8 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            <circle cx="8.5" cy="10" r="1.5"></circle>
+            <path d="m21 15-4.5-4.5L7 19"></path>
+          </svg>
+          <span class="text-xs font-semibold text-zinc-700">${title}</span>
+          <span class="text-[10px] sm:text-[11px] text-zinc-500 break-all leading-tight">${fileName}</span>
+        </div>
+      `;
+    }
+
+    // Жергілікті .webp файлдарын кезекпен тексеру
+    function probeBoardSide(side, index = 0) {
+      if (manualSelected[side]) return;
+      const list = BOARD_CANDIDATES[side];
+      if (!list || index >= list.length) {
+        imageAvailability[side] = 'missing';
+        populateBoardSlots();
+        updatePhotoPickerUI();
+        return;
+      }
+
+      const candidate = list[index];
+      const probe = new Image();
+      probe.onload = () => {
+        if (manualSelected[side]) return;
+        resolvedSrc[side] = candidate;
+        imageAvailability[side] = 'ok';
+        populateBoardSlots();
+        updatePhotoPickerUI();
+      };
+      probe.onerror = () => {
+        if (manualSelected[side]) return;
+        probeBoardSide(side, index + 1);
+      };
+      probe.src = candidate;
+    }
+
+    function preloadBoardImages() {
+      probeBoardSide('front', 0);
+      probeBoardSide('back', 0);
+    }
+
+    function onBoardImgError(imgEl, side) {
+      // Алдын ала тексеру (probeBoardSide) аяқталмай тұрып, суретті ерте «жоқ» деп жасырып тастамау
+      if (manualSelected[side] || imageAvailability[side] === 'loading') return;
+      imageAvailability[side] = 'missing';
+      const parent = imgEl.parentElement;
+      if (parent) {
+        parent.innerHTML = getMissingPhotoUI(side);
+      }
+      updatePhotoPickerUI();
+    }
+
+    function populateBoardSlots() {
+      document.querySelectorAll('[data-board-slot]').forEach((slot) => {
+        const side = slot.getAttribute('data-board-slot');
+        const alt = side === 'front' ? 'Платаның алдыңғы жағы' : 'Платаның артқы жағы';
+        if (imageAvailability[side] === 'missing') {
+          slot.innerHTML = getMissingPhotoUI(side);
+        } else {
+          slot.innerHTML = `
+            <img src="${resolvedSrc[side]}" alt="${alt}" decoding="async"
+                 class="w-full h-full object-contain mix-blend-multiply select-none pointer-events-none drop-shadow-[0_12px_22px_rgba(0,0,0,0.14)]"
+                 onerror="onBoardImgError(this, '${side}')" />
+          `;
+        }
+      });
+    }
+
+    // Файл таңдау өрістерін (екі фото + MP3 дауыс) іске қосу
+    function initPhotoInputs() {
+      const inFront = document.getElementById('input-front');
+      const inBack = document.getElementById('input-back');
+      const inAudio = document.getElementById('input-audio');
+
+      if (inFront) {
+        inFront.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) applyLocalPhotoFile('front', file);
+          e.target.value = '';
+        });
+      }
+      if (inBack) {
+        inBack.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) applyLocalPhotoFile('back', file);
+          e.target.value = '';
+        });
+      }
+      if (inAudio) {
+        inAudio.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) applyLocalAudioFile(file);
+          e.target.value = '';
+        });
+      }
+    }
+
+    // Фото не MP3 файлды видео үстіне сүйреп тастауды (Drag & Drop) өңдеу
+    function initDragAndDrop() {
+      const frame = document.getElementById('video-frame');
+      const dropOverlay = document.getElementById('drop-overlay');
+      if (!frame) return;
+
+      let dragDepth = 0;
+      const showDrop = (on) => {
+        frame.classList.toggle('drop-active', on);
+        if (dropOverlay) dropOverlay.classList.toggle('hidden', !on);
+      };
+
+      const prevent = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      };
+
+      frame.addEventListener('dragenter', (e) => {
+        prevent(e);
+        dragDepth++;
+        showDrop(true);
+      });
+      frame.addEventListener('dragover', (e) => {
+        prevent(e);
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      });
+      frame.addEventListener('dragleave', (e) => {
+        prevent(e);
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) showDrop(false);
+      });
+      frame.addEventListener('drop', (e) => {
+        prevent(e);
+        dragDepth = 0;
+        showDrop(false);
+
+        const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+        if (!files.length) return;
+
+        files.forEach((file) => {
+          const name = (file.name || '').toLowerCase();
+          const type = (file.type || '').toLowerCase();
+          if (type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(name)) {
+            applyLocalAudioFile(file);
+          } else if (type.startsWith('image/') || /\.(webp|png|jpe?g|gif|avif|bmp)$/i.test(name)) {
+            if (/арт|art|back|\b2\b/.test(name)) {
+              applyLocalPhotoFile('back', file);
+            } else if (/бет|алд|front|\b1\b/.test(name)) {
+              applyLocalPhotoFile('front', file);
+            } else if (imageAvailability.front !== 'ok') {
+              applyLocalPhotoFile('front', file);
+            } else {
+              applyLocalPhotoFile('back', file);
+            }
+          }
+        });
+      });
+
+      // Терезеден тыс тастағанда браузер файлды жаңа бетте ашып кетпеуі үшін
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('drop', (e) => e.preventDefault());
+    }
+
+    // Қолданушы таңдаған нақты файлды Blob URL арқылы барлық сахнаға орнату және мәңгілік сақтау
+    function applyLocalPhotoFile(side, file, fromDbRestore = false, customName = '') {
+      if (!file) return;
+      const displayName = customName || file.name || '';
+      const isImage = (file.type && file.type.startsWith('image/')) ||
+        /\.(webp|png|jpe?g|gif|avif|bmp)$/i.test(displayName);
+      if (!isImage && !fromDbRestore) return;
+
+      try {
+        if (blobUrls[side]) {
+          URL.revokeObjectURL(blobUrls[side]);
+        }
+        const nextUrl = URL.createObjectURL(file);
+        blobUrls[side] = nextUrl;
+        resolvedSrc[side] = nextUrl;
+        manualSelected[side] = true;
+        imageAvailability[side] = 'ok';
+        if (displayName) savedFileNames[side] = displayName;
+        populateBoardSlots();
+        updatePhotoPickerUI();
+        renderVisualFrame();
+        if (!fromDbRestore) {
+          saveMediaToDB(side, file);
+        }
+      } catch (err) {
+        console.error('Фотоны оқу қатесі:', err);
+      }
+    }
+
+    function openPhotoPicker(side) {
+      const input = document.getElementById(side === 'front' ? 'input-front' : 'input-back');
+      if (input) input.click();
+    }
+
+    function togglePhotoPickerPanel() {
+      pickerManuallyOpened = !pickerManuallyOpened;
+      updatePhotoPickerUI();
+    }
+
+    function openAudioPicker() {
+      const input = document.getElementById('input-audio');
+      if (input) input.click();
+    }
+
+    function updatePhotoPickerUI() {
+      const bar = document.getElementById('photo-picker-bar');
+      const changeWrap = document.getElementById('photo-change-wrap');
+      const dotFront = document.getElementById('dot-front');
+      const dotBack = document.getElementById('dot-back');
+      const dotAudio = document.getElementById('dot-audio');
+      const statusText = document.getElementById('picker-status-text');
+      if (!bar || !changeWrap) return;
+
+      const frontOk = imageAvailability.front === 'ok';
+      const backOk = imageAvailability.back === 'ok';
+      const voiceOk = voiceAvailability === 'ok';
+      const anyMissing = imageAvailability.front === 'missing' ||
+        imageAvailability.back === 'missing' ||
+        voiceAvailability === 'missing';
+      const anyManual = manualSelected.front || manualSelected.back || voiceManualSelected;
+
+      if (dotFront) {
+        dotFront.className = `w-2 h-2 rounded-full shrink-0 ${frontOk ? 'bg-emerald-500' : 'bg-amber-400'}`;
+      }
+      if (dotBack) {
+        dotBack.className = `w-2 h-2 rounded-full shrink-0 ${backOk ? 'bg-emerald-500' : 'bg-amber-400'}`;
+      }
+      if (dotAudio) {
+        dotAudio.className = `w-2 h-2 rounded-full shrink-0 ${voiceOk ? 'bg-emerald-500' : 'bg-amber-400'}`;
+      }
+
+      if (frontOk && backOk && voiceOk && !pickerManuallyOpened) {
+        bar.classList.add('hidden');
+      } else if (anyMissing || pickerManuallyOpened) {
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+
+      if (anyManual && frontOk && backOk && voiceOk) {
+        changeWrap.classList.remove('hidden');
+      } else {
+        changeWrap.classList.add('hidden');
+      }
+
+      if (statusText) {
+        const savedCount = (savedInDb.front ? 1 : 0) + (savedInDb.back ? 1 : 0) + (savedInDb.audio ? 1 : 0);
+        if (frontOk && backOk && voiceOk) {
+          statusText.textContent = savedCount === 3
+            ? 'Үш файл да осы браузерде мәңгілік сақталған. Бетті қайта ашқанда өзі қосылады.'
+            : 'Екі фото мен дауыс файлы қосылды. Таңдалған файлдар браузерде сақталады.';
+        } else {
+          const missingList = [];
+          if (!frontOk) missingList.push('«плата беті жағы.webp»');
+          if (!backOk) missingList.push('«платаның артқы жағы.webp»');
+          if (!voiceOk) missingList.push('өз MP3 дауыс файлыңыз');
+          statusText.textContent = `1 рет таңдаңыз (мәңгілік сақталады): ${missingList.join(', ')}.`;
+        }
+      }
+
+      renderSyncTuner();
+    }
+    // ---------- 2. ВИДЕО САХНАЛАРЫ (ҚАЗАҚША БУЫН + ҮЗІЛІС ЕСЕБІ + АВТО-ДӘЛДЕУ) ----------
+    const BASE_TOTAL_MS = 38000;
+    const SCENES = [
+      {
+        id: 'intro',
+        label: '1. Тек плата',
+        text: 'Сәлеметсіз бе! Бізге бүтін телефон қажет емес. Тек ішіндегі негізгі плата керек.',
+        ratio: 0.162,
+        durationMs: Math.round(38000 * 0.162)
+      },
+      {
+        id: 'front',
+        label: '2. Алдыңғы жағы',
+        text: 'Міне, платаның алдыңғы жағы.',
+        ratio: 0.065,
+        durationMs: Math.round(38000 * 0.065)
+      },
+      {
+        id: 'back',
+        label: '3. Артқы жағы',
+        text: 'Ал мынау — артқы жағы. Платаның түсі мен моделі маңызды емес.',
+        ratio: 0.130,
+        durationMs: Math.round(38000 * 0.130)
+      },
+      {
+        id: 'skip',
+        label: '4. Керек емес',
+        text: 'Төменгі плата, батарея, экран және артқы қақпақ қажет емес. Бізге тек негізгі плата жеткілікті.',
+        ratio: 0.185,
+        durationMs: Math.round(38000 * 0.185)
+      },
+      {
+        id: 'any',
+        label: '5. Екі фото',
+        text: 'Платаның жағдайы маңызды емес. Суға түскен немесе жұмыс істемейтін плата да жарайды. Ең бастысы — платаның екі жағын анық түсіріп, бізге жіберіңіз.',
+        ratio: 0.289,
+        durationMs: Math.round(38000 * 0.289)
+      },
+      {
+        id: 'gb',
+        label: '6. GB айту',
+        text: 'Егер платаны өзіңіз шеше алмасаңыз, телефонның гигабайтын (GB) айтып жіберсеңіз де жеткілікті.',
+        ratio: 0.169,
+        durationMs: Math.round(38000 * 0.169)
+      }
+    ];
+
+    let TOTAL_DURATION_MS = SCENES.reduce((acc, s) => acc + s.durationMs, 0);
+    let syncMode = 'default'; // 'default' | 'auto' | 'manual'
+    let audioSignature = '';
+    let lastAutoAnalyzeToken = 0;
+
+    function formatTimeDec(ms) {
+      const safe = Math.max(0, ms);
+      const totalSec = safe / 1000;
+      const min = Math.floor(totalSec / 60);
+      const sec = (totalSec % 60).toFixed(1).padStart(4, '0');
+      return `${min}:${sec}`;
+    }
+
+    function getBoundaryTimesMs() {
+      const bounds = [];
+      let acc = 0;
+      for (let i = 0; i < SCENES.length - 1; i++) {
+        acc += SCENES[i].durationMs;
+        bounds.push(Math.round(acc));
+      }
+      return bounds;
+    }
+
+    function applyBoundaryTimesMs(boundariesMs, totalMs, nextMode) {
+      if (!Array.isArray(boundariesMs) || boundariesMs.length !== SCENES.length - 1) return false;
+      const total = Math.max(3000, Math.round(totalMs || TOTAL_DURATION_MS));
+      const minSeg = 400;
+      const clean = [];
+      for (let i = 0; i < boundariesMs.length; i++) {
+        const minAllowed = i === 0 ? minSeg : clean[i - 1] + minSeg;
+        const maxAllowed = total - (boundariesMs.length - i) * minSeg;
+        const val = Math.round(Math.max(minAllowed, Math.min(maxAllowed, boundariesMs[i])));
+        clean.push(val);
+      }
+      TOTAL_DURATION_MS = total;
+      let prev = 0;
+      for (let i = 0; i < SCENES.length; i++) {
+        const end = i === SCENES.length - 1 ? total : clean[i];
+        SCENES[i].durationMs = Math.max(minSeg, end - prev);
+        prev = end;
+      }
+      if (nextMode) syncMode = nextMode;
+      renderSyncTuner();
+      return true;
+    }
+
+    function readCuesStore() {
+      try {
+        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCuesForSignature(sig, boundariesMs, totalMs, mode) {
+      if (!sig) return;
+      try {
+        const store = readCuesStore();
+        store[sig] = { boundariesMs, totalMs, mode, updatedAt: Date.now() };
+        localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function loadCuesForSignature(sig) {
+      if (!sig) return null;
+      const store = readCuesStore();
+      return store[sig] || null;
+    }
+
+    function renderSyncTuner() {
+      const list = document.getElementById('sync-tuner-list');
+      const badge = document.getElementById('sync-mode-badge');
+      if (badge) {
+        if (syncMode === 'manual') {
+          badge.textContent = 'Қолмен сақталды';
+          badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300';
+        } else if (syncMode === 'auto') {
+          badge.textContent = 'Авто-дәлделді';
+          badge.className = 'px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-[10px] font-semibold text-sky-700 dark:text-sky-300';
+        } else {
+          badge.textContent = 'Әдепкі есеп';
+          badge.className = 'px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-medium text-zinc-500 dark:text-zinc-400';
+        }
+      }
+      if (!list) return;
+      const bounds = getBoundaryTimesMs();
+      list.innerHTML = bounds.map((ms, idx) => `
+        <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/70 text-[11px]">
+          <span class="font-medium text-zinc-700 dark:text-zinc-200 truncate">${SCENES[idx + 1].label}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="nudgeBoundary(${idx}, -100)" aria-label="0.1 секунд ертерек"
+                    class="w-6 h-6 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 font-bold leading-none">-</button>
+            <button type="button" onclick="jumpToBoundary(${idx})"
+                    class="min-w-[46px] text-center font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline tabular-nums">${formatTimeDec(ms)}</button>
+            <button type="button" onclick="nudgeBoundary(${idx}, 100)" aria-label="0.1 секунд кешірек"
+                    class="w-6 h-6 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 font-bold leading-none">+</button>
+            <button type="button" onclick="setBoundaryToCurrent(${idx})"
+                    class="ml-1 px-2 py-1 rounded-md bg-zinc-900 dark:bg-emerald-600 text-white text-[10px] font-semibold hover:opacity-90">Қазір</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function jumpToBoundary(idx) {
+      const bounds = getBoundaryTimesMs();
+      if (idx < 0 || idx >= bounds.length) return;
+      seekByRatio(bounds[idx] / Math.max(1, TOTAL_DURATION_MS));
+    }
+
+    function updateManualBoundary(idx, targetMs) {
+      const bounds = getBoundaryTimesMs();
+      if (idx < 0 || idx >= bounds.length) return;
+      const curGlobal = (voiceAvailability === 'ok' && voiceAudio.readyState >= 1)
+        ? voiceAudio.currentTime * 1000
+        : getGlobalElapsedMs();
+      bounds[idx] = targetMs;
+      applyBoundaryTimesMs(bounds, TOTAL_DURATION_MS, 'manual');
+      syncTimelineToGlobalMs(curGlobal);
+      saveCuesForSignature(audioSignature, getBoundaryTimesMs(), TOTAL_DURATION_MS, 'manual');
+      renderVisualFrame();
+    }
+
+    function nudgeBoundary(idx, deltaMs) {
+      const bounds = getBoundaryTimesMs();
+      if (idx < 0 || idx >= bounds.length) return;
+      updateManualBoundary(idx, bounds[idx] + deltaMs);
+    }
+
+    function setBoundaryToCurrent(idx) {
+      const curGlobal = (voiceAvailability === 'ok' && voiceAudio.readyState >= 1)
+        ? voiceAudio.currentTime * 1000
+        : getGlobalElapsedMs();
+      updateManualBoundary(idx, curGlobal);
+    }
+
+    // ---------- 3. ОЙНАТҚЫШ КҮЙІ ----------
+    let currentSceneIdx = 0;
+    let sceneElapsedMs = 0;
+    let isPlaying = false;
+    let isEnded = false;
+    let isMuted = false;
+    let isScrubbing = false;
+    let audioUnlocked = false;
+    let rafId = null;
+    let lastFrameTime = 0;
+
+    // Анимация мен уақыт есептеуге арналған көмекші функциялар
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const min = Math.floor(totalSec / 60);
+      const sec = String(totalSec % 60).padStart(2, '0');
+      return `${min}:${sec}`;
+    }
+
+    function getGlobalElapsedMs() {
+      let sum = 0;
+      for (let i = 0; i < currentSceneIdx; i++) {
+        sum += SCENES[i].durationMs;
+      }
+      return sum + Math.max(0, Math.min(SCENES[currentSceneIdx].durationMs, sceneElapsedMs));
+    }
+
+    function syncTimelineToGlobalMs(targetMs) {
+      const clamped = Math.max(0, Math.min(TOTAL_DURATION_MS, Number.isFinite(targetMs) ? targetMs : 0));
+      let acc = 0;
+      for (let i = 0; i < SCENES.length; i++) {
+        const end = acc + SCENES[i].durationMs;
+        if (clamped < end || i === SCENES.length - 1) {
+          currentSceneIdx = i;
+          sceneElapsedMs = Math.max(0, Math.min(SCENES[i].durationMs, clamped - acc));
+          return;
+        }
+        acc = end;
+      }
+    }
+
+    function rescaleScenesToDuration(totalMs) {
+      const safeTotal = Math.max(3000, Math.round(Number.isFinite(totalMs) ? totalMs : BASE_TOTAL_MS));
+      const ratioSum = SCENES.reduce((acc, s) => acc + (s.ratio || 1 / SCENES.length), 0) || 1;
+      let used = 0;
+      for (let i = 0; i < SCENES.length; i++) {
+        if (i === SCENES.length - 1) {
+          SCENES[i].durationMs = Math.max(400, safeTotal - used);
+        } else {
+          const d = Math.max(400, Math.round(safeTotal * ((SCENES[i].ratio || 1 / SCENES.length) / ratioSum)));
+          SCENES[i].durationMs = d;
+          used += d;
+        }
+      }
+      TOTAL_DURATION_MS = SCENES.reduce((acc, s) => acc + s.durationMs, 0);
+    }
+
+    // ---------- 4. ПАЙДАЛАНУШЫНЫҢ НАҚТЫ ELEVENLABS MP3 ДАУЫСЫ ЖӘНЕ ҮЗІЛІС ДӘЛДЕУ ----------
+    const VOICE_AUDIO_FILES = [
+      'assets/дауыс.mp3',
+      'ElevenLabs_2027-01-01T15_43_27_Roger - Laid-Back, Casual, Resonant_pre_s50_sim75_v4_3.mp3',
+      'ElevenLabs_2027-01-01T15_43_27_Roger - Laid-Back, Casual, Resonant_pre_s50_sim75_v4_2.mp3',
+      'ElevenLabs_2027-01-01T15_43_27_Roger - Laid-Back, Casual, Resonant_pre_s50_sim75_v4.mp3'
+    ];
+    const VOICE_AUDIO_CANDIDATES = VOICE_AUDIO_FILES.flatMap((name) => [
+      name,
+      `./${name}`,
+      encodeURI(name)
+    ]);
+
+    let voiceAvailability = 'loading'; // 'loading' | 'ok' | 'missing'
+    let voiceSrc = VOICE_AUDIO_FILES[0];
+    let voiceManualSelected = false;
+    let voiceBlobUrl = null;
+    const voiceAudio = new Audio();
+    voiceAudio.preload = 'auto';
+
+    // MP3 ішіндегі нақты сөйлем үзілістерін тауып, сахна шекараларын дәл соған жабыстыру (DP)
+    function detectSpeechBoundariesFromBuffer(audioBuffer) {
+      try {
+        const sr = audioBuffer.sampleRate;
+        const len = audioBuffer.length;
+        const channels = audioBuffer.numberOfChannels;
+        if (!len || !sr || len / sr < 4) return null;
+
+        const winLen = Math.max(1, Math.floor(sr * 0.02)); // 20ms терезе
+        const frameCount = Math.floor(len / winLen);
+        if (frameCount < 100) return null;
+
+        const rms = new Float32Array(frameCount);
+        const chData = [];
+        for (let c = 0; c < channels; c++) chData.push(audioBuffer.getChannelData(c));
+
+        for (let f = 0; f < frameCount; f++) {
+          let sumSq = 0;
+          const start = f * winLen;
+          for (let i = 0; i < winLen; i++) {
+            let s = 0;
+            for (let c = 0; c < channels; c++) s += chData[c][start + i];
+            s /= channels;
+            sumSq += s * s;
+          }
+          rms[f] = Math.sqrt(sumSq / winLen);
+        }
+
+        const sorted = Array.from(rms).sort((a, b) => a - b);
+        const floorRms = sorted[Math.floor(sorted.length * 0.08)] || 0;
+        const peakRms = sorted[Math.floor(sorted.length * 0.97)] || 0;
+        if (peakRms < 0.005) return null;
+
+        const thresh = Math.max(floorRms * 2.5, peakRms * 0.085, 0.004);
+        let firstActive = 0;
+        while (firstActive < frameCount && rms[firstActive] < thresh) firstActive++;
+        let lastActive = frameCount - 1;
+        while (lastActive > firstActive && rms[lastActive] < thresh) lastActive--;
+
+        const totalMs = audioBuffer.duration * 1000;
+        const speechStartMs = Math.max(0, firstActive * 20 - 40);
+        const speechEndMs = Math.min(totalMs, (lastActive + 1) * 20 + 80);
+        const spanMs = speechEndMs - speechStartMs;
+        if (spanMs < 3500) return null;
+
+        // Үзілістерді жинау (кемінде 140ms = 7 кадр)
+        const pauses = [];
+        let runStart = -1;
+        let runMin = Infinity;
+        for (let f = firstActive; f <= lastActive; f++) {
+          if (rms[f] < thresh) {
+            if (runStart === -1) {
+              runStart = f;
+              runMin = rms[f];
+            } else if (rms[f] < runMin) {
+              runMin = rms[f];
+            }
+          } else if (runStart !== -1) {
+            const frames = f - runStart;
+            if (frames >= 7) {
+              const startMs = runStart * 20;
+              const endMs = f * 20;
+              const durMs = endMs - startMs;
+              // Визуалды ауысуды келесі сөйлем басталмас бұрын ~120ms алдын жасау
+              const switchMs = Math.max(startMs, endMs - Math.min(130, durMs * 0.45));
+              pauses.push({
+                startMs,
+                endMs,
+                durMs,
+                switchMs,
+                quietness: 1 - Math.min(1, runMin / thresh)
+              });
+            }
+            runStart = -1;
+            runMin = Infinity;
+          }
+        }
+
+        // Болжалды 5 шекараны буын+үзіліс үлесімен есептеу
+        const expected = [];
+        let accRatio = 0;
+        for (let i = 0; i < SCENES.length - 1; i++) {
+          accRatio += SCENES[i].ratio;
+          expected.push(speechStartMs + spanMs * accRatio);
+        }
+
+        if (pauses.length < 5) {
+          return expected;
+        }
+
+        // Әр шекараға ең жақын әрі ұзын үзілісті таңдайтын динамикалық бағдарламалау (DP)
+        const K = 5;
+        const M = pauses.length;
+        const NEG = -1e9;
+        const dp = Array.from({ length: K }, () => new Float64Array(M).fill(NEG));
+        const parent = Array.from({ length: K }, () => new Int32Array(M).fill(-1));
+
+        const pauseScore = (k, p) => {
+          const distSec = Math.abs(p.switchMs - expected[k]) / 1000;
+          const durBonus = Math.min(1.0, p.durMs / 520) * 1.9;
+          const quietBonus = p.quietness * 0.35;
+          const distPenalty = Math.pow(distSec, 2) * 1.15;
+          return durBonus + quietBonus - distPenalty;
+        };
+
+        for (let j = 0; j < M; j++) {
+          const minFirst = spanMs * SCENES[0].ratio * 0.45;
+          if (pauses[j].switchMs - speechStartMs >= minFirst) {
+            dp[0][j] = pauseScore(0, pauses[j]);
+          }
+        }
+
+        for (let k = 1; k < K; k++) {
+          const minSegMs = Math.max(700, spanMs * SCENES[k].ratio * 0.45);
+          for (let j = k; j < M; j++) {
+            const sc = pauseScore(k, pauses[j]);
+            for (let prev = k - 1; prev < j; prev++) {
+              if (dp[k - 1][prev] <= NEG / 2) continue;
+              if (pauses[j].switchMs - pauses[prev].switchMs < minSegMs) continue;
+              const cand = dp[k - 1][prev] + sc;
+              if (cand > dp[k][j]) {
+                dp[k][j] = cand;
+                parent[k][j] = prev;
+              }
+            }
+          }
+        }
+
+        const minLastMs = Math.max(700, spanMs * SCENES[5].ratio * 0.45);
+        let bestJ = -1;
+        let bestScore = NEG;
+        for (let j = K - 1; j < M; j++) {
+          if (dp[K - 1][j] <= NEG / 2) continue;
+          if (speechEndMs - pauses[j].switchMs < minLastMs) continue;
+          if (dp[K - 1][j] > bestScore) {
+            bestScore = dp[K - 1][j];
+            bestJ = j;
+          }
+        }
+
+        if (bestJ === -1) return expected;
+
+        const chosen = new Array(K);
+        let cur = bestJ;
+        for (let k = K - 1; k >= 0; k--) {
+          chosen[k] = Math.round(pauses[cur].switchMs);
+          cur = parent[k][cur];
+        }
+        return chosen;
+      } catch (err) {
+        console.warn('Үзілістерді талдау қатесі:', err);
+        return null;
+      }
+    }
+
+    async function analyzeAudioArrayBuffer(arrayBuffer, sig, forceOverride = false) {
+      const token = ++lastAutoAnalyzeToken;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx || !arrayBuffer) return false;
+      let ctx = null;
+      try {
+        ctx = new AudioCtx();
+        const copy = arrayBuffer.slice(0);
+        const decoded = await ctx.decodeAudioData(copy);
+        if (token !== lastAutoAnalyzeToken) return false;
+        const detected = detectSpeechBoundariesFromBuffer(decoded);
+        if (!detected) return false;
+        // Қолмен сақталған дәл уақыттар болса, қолданушы өзі «Авто-дәлдеу» баспайынша үстіне жазбау
+        if (!forceOverride && syncMode === 'manual') return false;
+
+        const curGlobal = (voiceAvailability === 'ok' && voiceAudio.readyState >= 1)
+          ? voiceAudio.currentTime * 1000
+          : getGlobalElapsedMs();
+        const totalMs = Math.round(decoded.duration * 1000);
+        applyBoundaryTimesMs(detected, totalMs, 'auto');
+        saveCuesForSignature(sig, getBoundaryTimesMs(), totalMs, 'auto');
+        syncTimelineToGlobalMs(curGlobal);
+        renderVisualFrame();
+        return true;
+      } catch (err) {
+        return false;
+      } finally {
+        if (ctx && ctx.close) {
+          ctx.close().catch(() => {});
+        }
+      }
+    }
+
+    async function analyzeVoiceBlobForSync(blob, sig, forceOverride = false) {
+      if (!blob) return false;
+      try {
+        const buf = await blob.arrayBuffer();
+        return await analyzeAudioArrayBuffer(buf, sig, forceOverride);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function analyzeVoiceUrlForSync(url, sig, forceOverride = false) {
+      if (!url || !window.fetch) return false;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) return false;
+        const buf = await resp.arrayBuffer();
+        return await analyzeAudioArrayBuffer(buf, sig, forceOverride);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function runManualAutoSync() {
+      const ok = cachedAudioBlob
+        ? await analyzeVoiceBlobForSync(cachedAudioBlob, audioSignature, true)
+        : await analyzeVoiceUrlForSync(voiceSrc, audioSignature, true);
+      if (!ok) {
+        // file:// CORS болса, буын+үзіліс үлесі бойынша қайта орнату
+        const curGlobal = (voiceAvailability === 'ok' && voiceAudio.readyState >= 1)
+          ? voiceAudio.currentTime * 1000
+          : getGlobalElapsedMs();
+        rescaleScenesToDuration(TOTAL_DURATION_MS);
+        syncMode = 'default';
+        saveCuesForSignature(audioSignature, getBoundaryTimesMs(), TOTAL_DURATION_MS, 'default');
+        syncTimelineToGlobalMs(curGlobal);
+        renderSyncTuner();
+        renderVisualFrame();
+      }
+    }
+
+    function stopCurrentAudio() {
+      try {
+        voiceAudio.pause();
+      } catch (e) {}
+    }
+
+    function setActiveVoiceSource(url, durationSec, isManual, sig = '', blobForSync = null, fromDbRestore = false) {
+      voiceSrc = url;
+      voiceAvailability = 'ok';
+      if (isManual || fromDbRestore) {
+        voiceManualSelected = true;
+      }
+      if (sig) audioSignature = sig;
+      cachedAudioBlob = blobForSync || null;
+
+      voiceAudio.src = url;
+      voiceAudio.muted = isMuted;
+      try { voiceAudio.load(); } catch (e) {}
+
+      const savedCue = loadCuesForSignature(audioSignature);
+      if (savedCue && Array.isArray(savedCue.boundariesMs) && savedCue.boundariesMs.length === SCENES.length - 1) {
+        applyBoundaryTimesMs(savedCue.boundariesMs, savedCue.totalMs || (durationSec ? durationSec * 1000 : TOTAL_DURATION_MS), savedCue.mode || 'manual');
+        syncTimelineToGlobalMs(isManual ? 0 : getGlobalElapsedMs());
+      } else if (Number.isFinite(durationSec) && durationSec > 0) {
+        const prevRatio = TOTAL_DURATION_MS > 0 ? getGlobalElapsedMs() / TOTAL_DURATION_MS : 0;
+        syncMode = 'default';
+        rescaleScenesToDuration(durationSec * 1000);
+        syncTimelineToGlobalMs(isManual ? 0 : prevRatio * TOTAL_DURATION_MS);
+      }
+
+      updatePhotoPickerUI();
+      renderVisualFrame();
+
+      // Егер қолмен сақталған шекара жоқ болса, MP3 ішіндегі нақты үзілістерді фондық режимде табу
+      if (!savedCue || savedCue.mode !== 'manual') {
+        if (blobForSync) {
+          analyzeVoiceBlobForSync(blobForSync, audioSignature, false);
+        } else {
+          analyzeVoiceUrlForSync(url, audioSignature, false);
+        }
+      }
+
+      if (isManual) {
+        isEnded = false;
+        currentSceneIdx = 0;
+        sceneElapsedMs = 0;
+        if (voiceAudio.readyState >= 1) {
+          try { voiceAudio.currentTime = 0; } catch (e) {}
+        }
+        playVideo(false);
+      } else if (isPlaying && !fromDbRestore) {
+        if (getGlobalElapsedMs() < 600) {
+          currentSceneIdx = 0;
+          sceneElapsedMs = 0;
+        }
+        startVoicePlayback(!audioUnlocked);
+      }
+    }
+
+    // Жергілікті MP3 файлын кезекпен тексеру (жаңа _v4_3.mp3 бірінші)
+    function probeVoiceAudio(index = 0) {
+      if (voiceManualSelected) return;
+      if (index >= VOICE_AUDIO_CANDIDATES.length) {
+        voiceAvailability = 'missing';
+        updatePhotoPickerUI();
+        return;
+      }
+
+      const candidate = VOICE_AUDIO_CANDIDATES[index];
+      const probe = new Audio();
+      probe.preload = 'metadata';
+      let settled = false;
+
+      const finish = (ok, durSec) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeoutId);
+        probe.onloadedmetadata = null;
+        probe.onerror = null;
+        if (voiceManualSelected) return;
+        if (ok) {
+          const sig = `url:${candidate}|${Math.round((durSec || 0) * 1000)}`;
+          setActiveVoiceSource(candidate, durSec, false, sig, null, false);
+        } else {
+          probeVoiceAudio(index + 1);
+        }
+      };
+
+      const timeoutId = setTimeout(() => finish(false, NaN), 4000);
+      probe.onloadedmetadata = () => finish(true, probe.duration);
+      probe.onerror = () => finish(false, NaN);
+      probe.src = candidate;
+      try { probe.load(); } catch (e) { finish(false, NaN); }
+    }
+
+    // Қолданушы таңдаған нақты MP3/аудио файлды Blob URL арқылы іске қосу және мәңгілік сақтау
+    function applyLocalAudioFile(file, fromDbRestore = false, customName = '', customSize = 0) {
+      if (!file) return;
+      const displayName = customName || file.name || 'voice.mp3';
+      const fileSize = customSize || file.size || 0;
+      const isAudio = (file.type && file.type.startsWith('audio/')) ||
+        /\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(displayName);
+      if (!isAudio && !fromDbRestore) return;
+
+      try {
+        if (voiceBlobUrl) {
+          URL.revokeObjectURL(voiceBlobUrl);
+        }
+        const nextUrl = URL.createObjectURL(file);
+        voiceBlobUrl = nextUrl;
+        if (!fromDbRestore) audioUnlocked = true;
+        savedFileNames.audio = displayName;
+        const sig = `file:${displayName}|${fileSize}`;
+        setActiveVoiceSource(nextUrl, NaN, !fromDbRestore, sig, file, fromDbRestore);
+        if (!fromDbRestore) {
+          saveMediaToDB('audio', file);
+        }
+      } catch (err) {
+        console.error('Аудионы оқу қатесі:', err);
+      }
+    }
+
+    function initVoiceAudio() {
+      voiceAudio.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
+          const nextMs = Math.round(voiceAudio.duration * 1000);
+          if (!audioSignature) {
+            audioSignature = `dur:${nextMs}`;
+          }
+          const savedCue = loadCuesForSignature(audioSignature);
+          if (savedCue && Array.isArray(savedCue.boundariesMs) && savedCue.boundariesMs.length === SCENES.length - 1) {
+            applyBoundaryTimesMs(savedCue.boundariesMs, nextMs, savedCue.mode || 'manual');
+          } else if (syncMode === 'default') {
+            const prevRatio = TOTAL_DURATION_MS > 0 ? getGlobalElapsedMs() / TOTAL_DURATION_MS : 0;
+            rescaleScenesToDuration(nextMs);
+            syncTimelineToGlobalMs(prevRatio * TOTAL_DURATION_MS);
+            renderSyncTuner();
+          }
+          renderVisualFrame();
+        }
+      });
+
+      voiceAudio.addEventListener('durationchange', () => {
+        if (Number.isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
+          const nextMs = Math.round(voiceAudio.duration * 1000);
+          if (Math.abs(nextMs - TOTAL_DURATION_MS) > 600 && syncMode === 'default') {
+            const prevRatio = TOTAL_DURATION_MS > 0 ? getGlobalElapsedMs() / TOTAL_DURATION_MS : 0;
+            rescaleScenesToDuration(nextMs);
+            syncTimelineToGlobalMs(prevRatio * TOTAL_DURATION_MS);
+            renderSyncTuner();
+            renderVisualFrame();
+          }
+        }
+      });
+
+      voiceAudio.addEventListener('seeked', () => {
+        if (!isScrubbing && Number.isFinite(voiceAudio.currentTime)) {
+          syncTimelineToGlobalMs(voiceAudio.currentTime * 1000);
+          renderVisualFrame();
+        }
+      });
+
+      voiceAudio.addEventListener('ended', () => {
+        if (isScrubbing) return;
+        currentSceneIdx = SCENES.length - 1;
+        sceneElapsedMs = SCENES[currentSceneIdx].durationMs;
+        isPlaying = false;
+        isEnded = true;
+        cancelAnimationFrame(rafId);
+        updatePlayButtonsUI();
+        renderVisualFrame();
+        showCenterOverlay('replay');
+      });
+
+      voiceAudio.addEventListener('error', () => {
+        if (voiceAvailability === 'ok') {
+          voiceAvailability = 'missing';
+          updatePhotoPickerUI();
+          const statusText = document.getElementById('picker-status-text');
+          if (statusText && voiceManualSelected) {
+            statusText.textContent = 'Таңдалған аудио файл оқылмады. Басқа MP3/WAV/M4A файл таңдап көріңіз.';
+          }
+        }
+      });
+    }
+
+    async function startVoicePlayback(autoStart = false) {
+      if (voiceAvailability !== 'ok') {
+        return;
+      }
+
+      voiceAudio.muted = isMuted;
+      const desiredSec = getGlobalElapsedMs() / 1000;
+      if (voiceAudio.readyState >= 1 && Number.isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
+        if (Math.abs((voiceAudio.currentTime || 0) - desiredSec) > 0.12) {
+          try { voiceAudio.currentTime = Math.min(voiceAudio.duration, desiredSec); } catch (e) {}
+        }
+      }
+
+      try {
+        await voiceAudio.play();
+        audioUnlocked = true;
+        hideCenterOverlay();
+      } catch (err) {
+        if (err && err.name === 'NotAllowedError') {
+          pauseVideo();
+          showCenterOverlay('play');
+        } else {
+          voiceAvailability = 'missing';
+          updatePhotoPickerUI();
+        }
+      }
+    }
+
+    // ---------- 5. ӘР КАДРДЫҢ АНИМАЦИЯСЫ (УАҚЫТҚА НЕГІЗДЕЛГЕН ДӘЛ АУЫСУ, СУБТИТРСІЗ) ----------
+    function renderVisualFrame() {
+      const scene = SCENES[currentSceneIdx];
+      const elapsed = Math.max(0, Math.min(scene.durationMs, sceneElapsedMs));
+      const remaining = Math.max(0, scene.durationMs - elapsed);
+      const p = clamp01(elapsed / Math.max(1, scene.durationMs));
+      const fadeIn = (ms = 180) => clamp01(elapsed / ms);
+      const fadeOut = (ms = 150) => clamp01(remaining / ms);
+
+      // Басты сахна қабаттарын ауыстыру (ұзақ сахналарда ерте сөніп қалмауы үшін миллисекундпен)
+      const sIntro = document.getElementById('scene-intro');
+      const sBoards = document.getElementById('scene-boards');
+      const sSkip = document.getElementById('scene-skip');
+      const sAny = document.getElementById('scene-any');
+      const sGb = document.getElementById('scene-gb');
+
+      sIntro.style.opacity = scene.id === 'intro' ? fadeOut(150) : 0;
+
+      if (scene.id === 'front') {
+        sBoards.style.opacity = fadeIn(170);
+      } else if (scene.id === 'back') {
+        sBoards.style.opacity = fadeOut(150);
+      } else {
+        sBoards.style.opacity = 0;
+      }
+
+      sSkip.style.opacity = scene.id === 'skip' ? Math.min(fadeIn(170), fadeOut(150)) : 0;
+      sAny.style.opacity = scene.id === 'any' ? Math.min(fadeIn(170), fadeOut(150)) : 0;
+      sGb.style.opacity = scene.id === 'gb' ? fadeIn(170) : 0;
+
+      // 1-сахна: Бүтін телефон -> Тек плата
+      if (scene.id === 'intro') {
+        const phone = document.getElementById('intro-phone');
+        const arrow = document.getElementById('intro-arrow');
+        const board = document.getElementById('intro-board');
+        const xMark = document.getElementById('intro-x');
+        const check = document.getElementById('intro-check');
+
+        const slide = easeOutCubic(clamp01(elapsed / 950));
+        phone.style.transform = `translateX(${(1 - slide) * 18}px) scale(${1 - slide * 0.06})`;
+        phone.style.opacity = `${1 - clamp01((p - 0.25) / 0.25) * 0.4}`;
+        arrow.style.opacity = `${clamp01((elapsed - 280) / 300)}`;
+        arrow.style.transform = `translateX(${(1 - slide) * -8}px)`;
+        board.style.transform = `translateX(${(1 - slide) * -26}px) scale(${0.86 + slide * 0.18})`;
+        xMark.style.opacity = `${clamp01((p - 0.26) / 0.14)}`;
+        check.style.opacity = `${clamp01((p - 0.56) / 0.14)}`;
+      }
+
+      // 2-сахна: Алдыңғы жағы (жылдам назар + Ken Burns жақындату)
+      if (scene.id === 'front') {
+        const cam = document.getElementById('boards-camera');
+        const flipCard = document.getElementById('boards-flip-card');
+        const focus = document.getElementById('boards-focus-box');
+        const scan = document.getElementById('boards-scan');
+
+        flipCard.style.transform = 'rotateY(0deg)';
+        const z = easeInOutCubic(p);
+        cam.style.transform = `scale(${1 + z * 0.11}) translate(${z * -5}px, ${z * -2}px)`;
+
+        focus.style.opacity = p > 0.12 && p < 0.92 ? '0.9' : '0';
+        scan.style.opacity = p > 0.08 && p < 0.92 ? '0.9' : '0';
+        scan.style.left = `${(clamp01((p - 0.08) / 0.84) * 110) - 10}%`;
+      }
+
+      // 3-сахна: Жылдам 3D аударып артқы жағын көрсету
+      if (scene.id === 'back') {
+        const cam = document.getElementById('boards-camera');
+        const flipCard = document.getElementById('boards-flip-card');
+        const focus = document.getElementById('boards-focus-box');
+        const scan = document.getElementById('boards-scan');
+
+        const flipDur = Math.min(720, Math.max(420, scene.durationMs * 0.22));
+        const flipP = easeInOutCubic(clamp01(elapsed / flipDur));
+        flipCard.style.transform = `rotateY(${flipP * 180}deg)`;
+
+        const panP = easeInOutCubic(clamp01((elapsed - flipDur * 0.6) / Math.max(1, scene.durationMs - flipDur * 0.6)));
+        cam.style.transform = `scale(${1.02 + panP * 0.09}) translate(${panP * 5}px, ${panP * -2}px)`;
+
+        focus.style.opacity = elapsed > flipDur * 0.85 && p < 0.92 ? '0.85' : '0';
+        scan.style.opacity = elapsed > flipDur * 0.8 && p < 0.9 ? '0.9' : '0';
+        scan.style.left = `${(clamp01((elapsed - flipDur * 0.8) / Math.max(1, scene.durationMs * 0.62)) * 110) - 10}%`;
+      }
+
+      // 4-сахна: Керек емес 4 бөлшек сөздегі ретпен шығады (төменгі плата → батарея → экран → артқы қақпақ)
+      if (scene.id === 'skip') {
+        const triggers = [0.0, 0.16, 0.27, 0.37];
+        const items = document.querySelectorAll('.skip-item');
+        items.forEach((el, idx) => {
+          const startAt = scene.durationMs * triggers[idx];
+          const itemP = easeOutCubic(clamp01((elapsed - startAt) / 340));
+          el.style.opacity = `${itemP}`;
+          el.style.transform = `translateY(${(1 - itemP) * 14}px) scale(${0.94 + itemP * 0.06})`;
+        });
+      }
+
+      // 5-сахна: Жағдайы маңызды емес + Екі жағы қатар
+      if (scene.id === 'any') {
+        const badge = document.getElementById('any-badge');
+        const frontC = document.getElementById('any-front-card');
+        const backC = document.getElementById('any-back-card');
+
+        const bP = easeOutCubic(clamp01(elapsed / 320));
+        const fP = easeOutCubic(clamp01((elapsed - 60) / 400));
+        const kP = easeOutCubic(clamp01((elapsed - 200) / 420));
+        const focusBoth = p >= 0.56;
+
+        badge.style.transform = `translateY(${(1 - bP) * -8}px)`;
+        badge.style.opacity = `${bP}`;
+
+        frontC.style.transform = `translateX(${(1 - fP) * -14}px) scale(${0.95 + fP * 0.05 + (focusBoth ? 0.02 : 0)})`;
+        frontC.style.opacity = `${fP}`;
+        frontC.classList.toggle('border-emerald-400', focusBoth);
+        frontC.classList.toggle('border-zinc-200', !focusBoth);
+
+        backC.style.transform = `translateX(${(1 - kP) * 14}px) scale(${0.95 + kP * 0.05 + (focusBoth ? 0.02 : 0)})`;
+        backC.style.opacity = `${kP}`;
+        backC.classList.toggle('border-emerald-400', focusBoth);
+        backC.classList.toggle('border-zinc-200', !focusBoth);
+      }
+
+      // 6-сахна: Платаны шеше алмаса — тек гигабайтын (GB) айту
+      if (scene.id === 'gb') {
+        const badge = document.getElementById('gb-badge');
+        const phone = document.getElementById('gb-phone');
+        const chips = document.querySelectorAll('.gb-chip');
+
+        const bP = easeOutCubic(clamp01(elapsed / 320));
+        const phP = easeOutCubic(clamp01((elapsed - 60) / 400));
+
+        badge.style.opacity = `${bP}`;
+        badge.style.transform = `translateY(${(1 - bP) * -8}px)`;
+
+        phone.style.opacity = `${phP}`;
+        phone.style.transform = `scale(${0.93 + phP * 0.07})`;
+
+        // "гигабайтын (GB)" айтылатын бөлікте кезекпен ерекшелеу
+        const highlightActive = p >= 0.28;
+        const activeIdx = Math.min(chips.length - 1, Math.floor(clamp01((p - 0.28) / 0.58) * chips.length));
+        chips.forEach((el, idx) => {
+          const chipP = easeOutCubic(clamp01((elapsed - 120 - idx * 80) / 320));
+          const isActive = highlightActive && idx === activeIdx;
+          el.style.opacity = `${chipP}`;
+          el.style.transform = `translateY(${(1 - chipP) * 10}px) scale(${isActive ? 1.05 : 1})`;
+          el.classList.toggle('border-emerald-500', isActive);
+          el.classList.toggle('bg-emerald-50', isActive);
+          el.classList.toggle('text-emerald-700', isActive);
+          el.classList.toggle('border-zinc-200', !isActive);
+          el.classList.toggle('bg-white', !isActive);
+          el.classList.toggle('text-zinc-700', !isActive);
+        });
+      }
+
+      // Прогресс жолағы мен уақыт индикаторын жаңарту
+      const globalMs = getGlobalElapsedMs();
+      const pct = clamp01(globalMs / Math.max(1, TOTAL_DURATION_MS)) * 100;
+      document.getElementById('scrubber-fill').style.width = `${pct}%`;
+      document.getElementById('scrubber-handle').style.left = `${pct}%`;
+      document.getElementById('scrubber-area').setAttribute('aria-valuenow', Math.round(pct));
+      document.getElementById('time-display').textContent = `${formatTime(globalMs)} / ${formatTime(TOTAL_DURATION_MS)}`;
+    }
+
+    // ---------- 6. НЕГІЗГІ ВИДЕО ЦИКЛІ ----------
+    function tick(now) {
+      if (!isPlaying) return;
+      const dt = Math.min(80, Math.max(0, now - lastFrameTime));
+      lastFrameTime = now;
+
+      if (voiceAvailability === 'ok') {
+        if (!voiceAudio.paused && !isScrubbing && voiceAudio.readyState >= 2) {
+          syncTimelineToGlobalMs(voiceAudio.currentTime * 1000);
+        }
+      } else {
+        // MP3 әлі қосылмаған кезде визуалды алдын ала көрініс үздіксіз жүреді
+        sceneElapsedMs += dt;
+        const scene = SCENES[currentSceneIdx];
+
+        if (sceneElapsedMs >= scene.durationMs) {
+          if (currentSceneIdx < SCENES.length - 1) {
+            currentSceneIdx++;
+            sceneElapsedMs = 0;
+          } else {
+            sceneElapsedMs = scene.durationMs;
+            isPlaying = false;
+            isEnded = true;
+            stopCurrentAudio();
+            updatePlayButtonsUI();
+            renderVisualFrame();
+            showCenterOverlay('replay');
+            return;
+          }
+        }
+      }
+
+      renderVisualFrame();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // ---------- 7. БАСҚАРУ ФУНКЦИЯЛАРЫ ----------
+    function updatePlayButtonsUI() {
+      const iconPlay = document.getElementById('ctrl-icon-play');
+      const iconPause = document.getElementById('ctrl-icon-pause');
+      iconPlay.classList.toggle('hidden', isPlaying);
+      iconPause.classList.toggle('hidden', !isPlaying);
+    }
+
+    function showCenterOverlay(mode) {
+      const overlay = document.getElementById('center-overlay');
+      const iconPlay = document.getElementById('center-icon-play');
+      const iconReplay = document.getElementById('center-icon-replay');
+      overlay.classList.remove('hidden');
+      iconPlay.classList.toggle('hidden', mode !== 'play');
+      iconReplay.classList.toggle('hidden', mode !== 'replay');
+    }
+
+    function hideCenterOverlay() {
+      document.getElementById('center-overlay').classList.add('hidden');
+    }
+
+    function playVideo(autoStart = false) {
+      if (isEnded) {
+        currentSceneIdx = 0;
+        sceneElapsedMs = 0;
+        isEnded = false;
+        if (voiceAvailability === 'ok') {
+          try { voiceAudio.currentTime = 0; } catch (e) {}
+        }
+      }
+      isPlaying = true;
+      hideCenterOverlay();
+      updatePlayButtonsUI();
+      lastFrameTime = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+      startVoicePlayback(autoStart);
+    }
+
+    function pauseVideo() {
+      isPlaying = false;
+      cancelAnimationFrame(rafId);
+      stopCurrentAudio();
+      updatePlayButtonsUI();
+    }
+
+    function togglePlayPause() {
+      audioUnlocked = true;
+      if (isPlaying) {
+        pauseVideo();
+      } else {
+        playVideo(false);
+      }
+    }
+
+    function restartVideo() {
+      audioUnlocked = true;
+      isEnded = false;
+      currentSceneIdx = 0;
+      sceneElapsedMs = 0;
+      if (voiceAvailability === 'ok') {
+        try { voiceAudio.currentTime = 0; } catch (e) {}
+      }
+      playVideo(false);
+    }
+
+    function handleCenterAction(ev) {
+      ev.stopPropagation();
+      audioUnlocked = true;
+      if (isEnded) restartVideo();
+      else playVideo(false);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      voiceAudio.muted = isMuted;
+      document.getElementById('ctrl-sound-on').classList.toggle('hidden', isMuted);
+      document.getElementById('ctrl-sound-off').classList.toggle('hidden', !isMuted);
+    }
+
+    // Браузердің толық экран режимін қосу / шығу
+    function updateFullscreenIcon() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const enterIcon = document.getElementById('ctrl-fs-enter');
+      const exitIcon = document.getElementById('ctrl-fs-exit');
+      if (enterIcon) enterIcon.classList.toggle('hidden', isFs);
+      if (exitIcon) exitIcon.classList.toggle('hidden', !isFs);
+    }
+
+    function toggleFullscreen() {
+      try {
+        const el = document.documentElement;
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFs) {
+          if (el.requestFullscreen) {
+            const p = el.requestFullscreen();
+            if (p && p.catch) p.catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            const p = document.exitFullscreen();
+            if (p && p.catch) p.catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        console.warn('Толық экран режимі қолжетімсіз:', err);
+      }
+    }
+
+    // Уақыт жолағынан кез келген секундқа секіру (Scrubbing)
+    function seekByRatio(ratio) {
+      const targetMs = clamp01(ratio) * TOTAL_DURATION_MS;
+      syncTimelineToGlobalMs(targetMs);
+      if (voiceAvailability === 'ok' && voiceAudio.readyState >= 1 && Number.isFinite(voiceAudio.duration) && voiceAudio.duration > 0) {
+        try { voiceAudio.currentTime = Math.min(voiceAudio.duration, targetMs / 1000); } catch (e) {}
+      }
+      isEnded = false;
+      hideCenterOverlay();
+      renderVisualFrame();
+    }
+
+    function initScrubber() {
+      const area = document.getElementById('scrubber-area');
+      const getRatioFromEvent = (e) => {
+        const rect = area.getBoundingClientRect();
+        if (!rect.width) return 0;
+        const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+        return clamp01((clientX - rect.left) / rect.width);
+      };
+
+      const onDown = (e) => {
+        isScrubbing = true;
+        audioUnlocked = true;
+        seekByRatio(getRatioFromEvent(e));
+      };
+      const onMove = (e) => {
+        if (!isScrubbing) return;
+        seekByRatio(getRatioFromEvent(e));
+      };
+      const onUp = () => {
+        if (!isScrubbing) return;
+        isScrubbing = false;
+        if (isPlaying && voiceAvailability === 'ok' && voiceAudio.paused && !isEnded) {
+          voiceAudio.muted = isMuted;
+          voiceAudio.play().catch(() => {});
+        }
+      };
+
+      area.addEventListener('pointerdown', (e) => {
+        area.setPointerCapture && area.setPointerCapture(e.pointerId);
+        onDown(e);
+      });
+      area.addEventListener('pointermove', onMove);
+      area.addEventListener('pointerup', onUp);
+      area.addEventListener('pointercancel', onUp);
+    }
+
+    // ---------- 8. БАСТАПҚЫ ІСКЕ ҚОСУ ----------
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        // Жүйелік жарық/қараңғы режимге бейімделу
+        const darkQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+        const applyTheme = (isDark) => document.documentElement.classList.toggle('dark', isDark);
+        if (darkQuery) {
+          applyTheme(darkQuery.matches);
+          if (darkQuery.addEventListener) {
+            darkQuery.addEventListener('change', (e) => applyTheme(e.matches));
+          }
+        }
+
+        initVoiceAudio();
+        initPhotoInputs();
+        initDragAndDrop();
+        initScrubber();
+        document.addEventListener('fullscreenchange', updateFullscreenIcon);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+        updateFullscreenIcon();
+
+        // Алдымен браузерде мәңгілік сақталған файлдарды (IndexedDB) қалпына келтіру
+        await restoreSavedMedia();
+
+        // Сақталмаған файлдар болса ғана сол папкадан автоматты іздеу
+        populateBoardSlots();
+        if (!manualSelected.front) probeBoardSide('front', 0);
+        if (!manualSelected.back) probeBoardSide('back', 0);
+        if (!voiceManualSelected) probeVoiceAudio(0);
+
+        updatePhotoPickerUI();
+        renderSyncTuner();
+        renderVisualFrame();
+
+        // Видео рамкасының кез келген жерін басса ойнату / кідірту
+        document.getElementById('video-frame').addEventListener('click', () => {
+          togglePlayPause();
+        });
+
+        // Сайт ашылған бойда дауысымен бірге видеоны автоматты бастау
+        setTimeout(() => playVideo(true), 160);
+
+        // Браузер авто-дыбысты бұғаттаса, бос аймаққа бірінші басуда бірден іске қосу
+        const unlock = (e) => {
+          if (e.target && e.target.closest && e.target.closest('#photo-picker-bar, #photo-change-wrap, #video-frame')) return;
+          if (!audioUnlocked) {
+            audioUnlocked = true;
+            const overlay = document.getElementById('center-overlay');
+            if (overlay && !overlay.classList.contains('hidden') && !isEnded) {
+              playVideo(false);
+            }
+          }
+          window.removeEventListener('pointerdown', unlock);
+        };
+        window.addEventListener('pointerdown', unlock, { passive: true });
+      } catch (err) {
+        console.error('Ойнатқышты іске қосу қатесі:', err);
+      }
+    });
+  </script>
+</body>
+</html>
