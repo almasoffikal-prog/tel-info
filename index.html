@@ -60,6 +60,37 @@
             <p class="text-sm sm:text-base text-[#86868b] mt-3 tracking-wide">АКБ 90% &bull; iCloud таза &bull; SIM-карта оқиды</p>
         </div>
 
+    <!-- Фото мен дауысты қайта таңдау панелі -->
+    <section class="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 mb-6">
+        <div class="flex items-center justify-between gap-3">
+            <p class="text-xs text-[#86868b]">Нұсқаулық фотолары мен дауысын өзгерту</p>
+            <button type="button" onclick="toggleMediaPicker()" class="bg-[#2c2c2e] hover:bg-[#3a3a3c] border border-white/10 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
+                <i class="fa-solid fa-images mr-2 text-[#64d2ff]"></i>Фото/дауыс таңдау
+            </button>
+        </div>
+        <div id="mediaPicker" class="hidden mt-3 p-4 rounded-2xl bg-[#1c1c1e] border border-white/10">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button onclick="document.getElementById('pick-front').click()" class="media-pick-btn">Телефон алды</button>
+                <button onclick="document.getElementById('pick-back').click()" class="media-pick-btn">Телефон арты</button>
+                <button onclick="document.getElementById('pick-broken').click()" class="media-pick-btn">Сынық</button>
+                <button onclick="document.getElementById('pick-battery').click()" class="media-pick-btn">АКБ 90%</button>
+                <button onclick="document.getElementById('pick-case').click()" class="media-pick-btn">Чехолмен</button>
+                <button onclick="document.getElementById('pick-audio').click()" class="media-pick-btn">Дауыс (MP3)</button>
+            </div>
+            <p class="text-[11px] text-[#86868b] mt-3">Таңдалған файл осы браузерде сақталады. Басқа құрылғыда қайта таңдау қажет.</p>
+            <input id="pick-front" type="file" accept="image/*" class="hidden" onchange="handleMediaPick(this,'front')">
+            <input id="pick-back" type="file" accept="image/*" class="hidden" onchange="handleMediaPick(this,'back')">
+            <input id="pick-broken" type="file" accept="image/*" class="hidden" onchange="handleMediaPick(this,'broken')">
+            <input id="pick-battery" type="file" accept="image/*" class="hidden" onchange="handleMediaPick(this,'battery')">
+            <input id="pick-case" type="file" accept="image/*" class="hidden" onchange="handleMediaPick(this,'case')">
+            <input id="pick-audio" type="file" accept="audio/mpeg,audio/*" class="hidden" onchange="handleMediaPick(this,'audio')">
+        </div>
+    </section>
+    <style>
+        .media-pick-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 8px;color:#f5f5f7;font-size:12px;font-weight:600}
+        .media-pick-btn:active{transform:scale(.98)}
+    </style>
+
         <div class="glass-card rounded-[2.25rem] shadow-2xl overflow-hidden border border-white/[0.09] p-5 sm:p-8 lg:p-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                 
@@ -173,7 +204,7 @@
                                 <span id="pageAudioTitle">Дауыстық түсініктемені тыңдау:</span>
                             </div>
                             <audio id="pageAudioPlayer" controls class="w-full h-9 rounded-lg">
-                                <source src="https://raw.githubusercontent.com/almasoffikal-prog/tel-info/main/wi-fi%20%D2%B1%D1%8F%D0%BB%D1%8B%20%D0%B1%D0%B0%D0%B9%D0%BB%D0%B0%D0%BD%D1%81%D1%82%20%D1%82%D2%B1%D1%80%D0%B0%D0%BB%D1%8B%20%D0%B4%D0%B0%D1%83%D1%81%D1%8C%D1%82%D1%8B%D2%9B%20%D1%82%D2%AF%D1%81%D0%B4%D1%96%D1%80%D0%BC%D0%B5.mp3" type="audio/mpeg">
+                                <source src="https://raw.githubusercontent.com/almasoffikal-prog/tel-info/main/%D0%B4%D0%B0%D1%83%D1%8B%D1%81.mp3" type="audio/mpeg">
                                 Сіздің браузеріңіз аудио ойнатуды қолдамайды.
                             </audio>
                         </div>
@@ -274,17 +305,14 @@
         </div>
     </main>
 
-    <!-- Плата деген не? (Ашылды) терезесі -->
-    <div id="boardModal" class="fixed inset-0 bg-black/80 backdrop-blur-xl z-[60] hidden items-center justify-center p-4">
-        <div class="bg-[#1c1c1e] border border-white/15 rounded-3xl max-w-sm w-full p-8 shadow-2xl text-center relative">
-            <button onclick="closeBoardModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#2c2c2e] text-[#86868b] hover:text-white hover:bg-[#3a3a3c] flex items-center justify-center transition-colors">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <h3 class="text-2xl font-bold text-white tracking-tight mb-3">Плата деген не?</h3>
-            <p class="text-sm text-[#a1a1aa] mb-4">Телефонның негізгі электрондық тақшасы туралы бейне.</p>
-            <div class="relative w-full overflow-hidden rounded-2xl bg-black border border-white/10" style="height:min(78vh,760px)">
-                <iframe class="absolute inset-0 w-full h-full bg-[#0d0e11]" src="plata.html" title="TEL INFO — Плата деген не?" loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe>
+    <!-- Плата деген не? — сайттағы өз plata.html беті -->
+    <div id="boardModal" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-[80] hidden items-center justify-center p-0 sm:p-4">
+        <div class="relative bg-[#0d0e11] w-full h-full sm:rounded-3xl sm:border sm:border-white/15 overflow-hidden flex flex-col">
+            <div class="h-14 shrink-0 flex items-center justify-between px-4 border-b border-white/10 bg-[#161719]">
+                <h3 class="font-bold text-white">Плата деген не?</h3>
+                <button onclick="closeBoardModal()" aria-label="Жабу" class="w-9 h-9 rounded-full bg-white/10 text-white text-2xl leading-none">×</button>
             </div>
+            <iframe src="plata.html" title="Плата деген не? — TEL INFO" class="w-full flex-1 border-0 bg-[#0d0e11]" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         </div>
     </div>
 
@@ -331,6 +359,89 @@
     <script>
         let selectedOption = "35 000 ₸ + 128 GB плата (4 дана)";
 
+        // Таңдалған фотолар мен дауысты браузердің IndexedDB базасында сақтау
+        const mediaDBPromise = new Promise((resolve, reject) => {
+            const request = indexedDB.open('telInfoMediaDB', 1);
+            request.onupgradeneeded = () => request.result.createObjectStore('media');
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+
+        async function saveMedia(key, file) {
+            const db = await mediaDBPromise;
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('media', 'readwrite');
+                tx.objectStore('media').put(file, key);
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function loadMedia(key) {
+            const db = await mediaDBPromise;
+            return new Promise((resolve, reject) => {
+                const req = db.transaction('media', 'readonly').objectStore('media').get(key);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function toggleMediaPicker() {
+            document.getElementById('mediaPicker').classList.toggle('hidden');
+        }
+
+        async function applyMedia(key, file) {
+            const url = URL.createObjectURL(file);
+            if (key === 'audio') {
+                const player = document.getElementById('pageAudioPlayer');
+                player.pause();
+                player.innerHTML = '';
+                const source = document.createElement('source');
+                source.src = url;
+                source.type = file.type || 'audio/mpeg';
+                player.appendChild(source);
+                player.load();
+                document.getElementById('pageAudioTitle').textContent = 'Таңдалған дауыс: ' + file.name;
+                return;
+            }
+            const map = {front:0, back:1, broken:2, battery:3, case:4};
+            const index = map[key];
+            const button = document.querySelectorAll('#thumbnailsGrid .thumb-btn')[index];
+            if (!button) return;
+            const thumb = button.querySelector('img');
+            thumb.src = url;
+            const currentMain = document.getElementById('mainImage');
+            if (index === 0 || currentMain.src === thumb.dataset.previousSrc) currentMain.src = url;
+            button.onclick = () => changeImage(url, button);
+            thumb.dataset.previousSrc = url;
+            if (index === 0) currentMain.src = url;
+        }
+
+        async function handleMediaPick(input, key) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            try {
+                await saveMedia(key, file);
+                await applyMedia(key, file);
+                showToast('Файл сақталды: ' + file.name);
+            } catch (error) {
+                console.error(error);
+                showToast('Файлды сақтау мүмкін болмады');
+            }
+            input.value = '';
+        }
+
+        async function restoreSavedMedia() {
+            for (const key of ['front','back','broken','battery','case','audio']) {
+                try {
+                    const file = await loadMedia(key);
+                    if (file) await applyMedia(key, file);
+                } catch (error) { console.warn('Media restore failed:', key, error); }
+            }
+        }
+        document.addEventListener('DOMContentLoaded', restoreSavedMedia);
+
+
         // Суретті ауыстыру функциясы
         function changeImage(src, btn) {
             const mainImg = document.getElementById('mainImage');
@@ -376,12 +487,14 @@
             const modal = document.getElementById('boardModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
         }
 
         function closeBoardModal() {
             const modal = document.getElementById('boardModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.style.overflow = '';
         }
 
         // Модальды терезені ашу/жабу
