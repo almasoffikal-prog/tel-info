@@ -8,6 +8,16 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    #controls-bar {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 220ms ease, visibility 220ms ease;
+    }
+    #video-frame.controls-idle #controls-bar {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
     /* Клиенттік нұсқа: медиа ауыстыру интерфейсін толық жасыру */
     #photo-picker-bar,
     #photo-change-wrap,
@@ -2043,6 +2053,21 @@
       area.addEventListener('pointercancel', onUp);
     }
 
+    function initControlsAutoHide() {
+      const frame = document.getElementById('video-frame');
+      if (!frame) return;
+      let hideTimer = null;
+      const showControls = () => {
+        frame.classList.remove('controls-idle');
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => frame.classList.add('controls-idle'), 2000);
+      };
+      ['pointerdown', 'pointermove', 'touchstart', 'mousemove', 'keydown'].forEach(type => {
+        frame.addEventListener(type, showControls, { passive: true });
+      });
+      showControls();
+    }
+
     // ---------- 8. БАСТАПҚЫ ІСКЕ ҚОСУ ----------
     window.addEventListener('DOMContentLoaded', async () => {
       try {
@@ -2058,6 +2083,7 @@
 
         initVoiceAudio();
         initScrubber();
+        initControlsAutoHide();
         document.addEventListener('fullscreenchange', updateFullscreenIcon);
         document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
         updateFullscreenIcon();
