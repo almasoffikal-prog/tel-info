@@ -1886,6 +1886,7 @@
       cancelAnimationFrame(rafId);
       stopCurrentAudio();
       updatePlayButtonsUI();
+      if (!isEnded) showCenterOverlay('play');
     }
 
     function togglePlayPause() {
