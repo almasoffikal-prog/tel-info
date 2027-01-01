@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101114">
-  <title>TEL INFO — iPhone 12</title>
+  <title>TEL INFO — iPhone 12 · 128 GB</title>
   <style>
     :root{color-scheme:dark;--bg:#0d0e11;--panel:#17191e;--muted:#a5a8b1;--line:#292c34;--accent:#e8edf7;--green:#65d6a0;--red:#ff7777}
     *{box-sizing:border-box}
@@ -20,7 +20,7 @@
     .phone-art{min-height:260px;border-radius:17px;background:linear-gradient(145deg,#242833,#111318);display:grid;place-items:center;overflow:hidden}
     .phone-art img{max-width:100%;max-height:310px;object-fit:contain;filter:drop-shadow(0 18px 28px #0009)}
     .model{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.13em}
-    .price{font-size:28px;font-weight:800;margin:12px 0}
+    .price{font-size:28px;font-weight:800;margin:12px 0}.capacity{font-size:.48em;color:var(--muted);font-weight:650;letter-spacing:0}.pricing{padding:22px;border-top:1px solid var(--line)}.pricing h2{margin-bottom:6px}.pricing-intro{color:var(--muted);font-size:13px;margin:0 0 14px}.price-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.price-option{background:#111318;border:1px solid var(--line);border-radius:15px;padding:16px}.price-option strong{display:block;font-size:17px;margin-bottom:5px}.price-option .amount{font-size:21px;font-weight:850;display:block;margin:7px 0}.stock{display:inline-block;color:#8be2b5;background:#202a27;border-radius:99px;padding:5px 9px;font-size:12px}.deal{margin:14px 0 0;padding:12px 14px;background:#202a27;border:1px solid #355244;border-radius:12px;color:#a4e8c5;font-weight:700;text-align:center}
     .pill{display:inline-flex;align-items:center;gap:7px;background:#202a27;color:#8be2b5;padding:7px 11px;border-radius:99px;font-size:13px}
     .dot{width:7px;height:7px;background:var(--green);border-radius:50%}
     .details{padding:22px;border-top:1px solid var(--line)}
@@ -51,7 +51,7 @@
       <div class="tag">ҚҰРЫЛҒЫ АҚПАРАТЫ</div>
     </header>
 
-    <h1>iPhone 12</h1>
+    <h1>iPhone 12 <span class="capacity">128 GB</span></h1>
     <p class="sub">Құрылғының техникалық жағдайы және тексеру ақпараты</p>
 
     <section class="card" aria-label="Телефон туралы ақпарат">
@@ -72,7 +72,7 @@
         </div>
         <div>
           <div class="model">Apple · 2020</div>
-          <div class="price">35 000 ₸ <span style="font-size:13px;color:var(--muted);font-weight:500">бастап</span></div>
+          <div class="price">35 000 ₸ <span style="font-size:13px;color:var(--muted);font-weight:500">+ плата</span></div>
           <div class="pill"><i class="dot"></i> iCloud таза</div>
         </div>
       </div>
@@ -89,6 +89,24 @@
         </div>
         <button class="photo-button" id="openPhoto" type="button">Телефон ақауы</button>
         <p class="note">Ақаудың фотосын көру үшін батырманы басыңыз.</p>
+      </div>
+
+      <div class="pricing">
+        <h2>Бағасы және қолжетімділігі</h2>
+        <p class="pricing-intro">Негізгі баға — 35 000 ₸. Плата нұсқасын таңдаңыз:</p>
+        <div class="price-options">
+          <div class="price-option">
+            <strong>128 GB плата</strong>
+            <span class="amount">35 000 ₸ + плата</span>
+            <span class="stock">4 дана бар</span>
+          </div>
+          <div class="price-option">
+            <strong>256 GB плата</strong>
+            <span class="amount">35 000 ₸ + плата</span>
+            <span class="stock">2 дана бар</span>
+          </div>
+        </div>
+        <p class="deal">🤝 Келісім бар!</p>
       </div>
     </section>
   </main>
