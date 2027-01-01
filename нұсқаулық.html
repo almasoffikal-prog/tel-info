@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Плата | TEL INFO</title>
 
   <!-- Tailwind CSS -->
@@ -33,6 +33,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
+    // WhatsApp ішкі браузерін (Android/iOS WebView) анықтау.
+    // Бұл бетті WhatsApp-тан ашқанда ғана арнайы viewport бейімдеуі қосылады.
+    (function () {
+      const ua = navigator.userAgent || '';
+      const isWhatsApp = /WhatsApp/i.test(ua);
+      if (isWhatsApp) document.documentElement.classList.add('whatsapp-inapp');
+      document.addEventListener('DOMContentLoaded', function () {
+        if (isWhatsApp) document.body.classList.add('whatsapp-inapp');
+      }, { once: true });
+    })();
+  </script>
+
+  <script>
     // Жүйелік жарық/қараңғы режим және қаріп баптауы
     tailwind.config = {
       darkMode: 'class',
@@ -53,7 +66,21 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      min-height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    @supports (height: 100dvh) {
+      html, body { height: 100dvh; min-height: 100dvh; }
+    }
+    body.whatsapp-inapp #video-frame {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body.whatsapp-inapp #video-frame > #video-canvas {
+      touch-action: manipulation;
     }
 
     /* 3D аудару анимациясына арналған перспектива мен бет жасыру */
