@@ -7,6 +7,15 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Клиенттік нұсқа: медиа ауыстыру интерфейсін толық жасыру */
+    #photo-picker-bar,
+    #photo-change-wrap,
+    #input-front,
+    #input-back,
+    #input-audio,
+    #drop-overlay { display: none !important; }
+  </style>
 
   <!-- Қазақ кириллицасын толық қолдайтын Inter қарпі -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -877,20 +886,14 @@
       }
     }
 
-    function openPhotoPicker(side) {
-      const input = document.getElementById(side === 'front' ? 'input-front' : 'input-back');
-      if (input) input.click();
-    }
+    // Клиенттік режимде фото ауыстыру өшірілген.
+    function openPhotoPicker(side) { return; }
 
-    function togglePhotoPickerPanel() {
-      pickerManuallyOpened = !pickerManuallyOpened;
-      updatePhotoPickerUI();
-    }
+    // Клиенттік режимде баптау панелі ашылмайды.
+    function togglePhotoPickerPanel() { return; }
 
-    function openAudioPicker() {
-      const input = document.getElementById('input-audio');
-      if (input) input.click();
-    }
+    // Клиенттік режимде дауыс ауыстыру өшірілген.
+    function openAudioPicker() { return; }
 
     function updatePhotoPickerUI() {
       const bar = document.getElementById('photo-picker-bar');
@@ -2078,8 +2081,6 @@
         }
 
         initVoiceAudio();
-        initPhotoInputs();
-        initDragAndDrop();
         initScrubber();
         document.addEventListener('fullscreenchange', updateFullscreenIcon);
         document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
