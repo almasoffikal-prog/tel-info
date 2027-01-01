@@ -95,7 +95,7 @@
 <body class="bg-white text-zinc-900 dark:text-zinc-100 font-sans antialiased w-screen h-[100dvh] overflow-hidden">
 
   <!-- /plata бетінен шығу -->
-  <button type="button" onclick="window.location.href='/'" aria-label="Шығу" title="Шығу"
+  <button type="button" onclick="handleGuideExit()" aria-label="Шығу" title="Шығу"
           class="fixed z-[100] top-[max(12px,env(safe-area-inset-top))] right-3 sm:right-5 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 border border-white/25 text-white text-2xl leading-none flex items-center justify-center shadow-lg backdrop-blur">
     ×
   </button>
@@ -1892,6 +1892,13 @@
     function closeSalePrompt() {
       const prompt = document.getElementById('board-sale-prompt');
       if (prompt) prompt.classList.add('hidden');
+    }
+
+    function handleGuideExit() {
+      const prompt = document.getElementById('board-sale-prompt');
+      // Сұрақ ашық кезде X басылса, пайдаланушы жауап бермейінше беттен шықпайды.
+      if (prompt && !prompt.classList.contains('hidden')) return;
+      window.location.href = '/';
     }
 
     function playVideo(autoStart = false) {
