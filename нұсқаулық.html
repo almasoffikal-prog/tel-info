@@ -1896,8 +1896,17 @@
 
     function handleGuideExit() {
       const prompt = document.getElementById('board-sale-prompt');
-      // Сұрақ ашық кезде X басылса, пайдаланушы жауап бермейінше беттен шықпайды.
+
+      // Видео толық аяқталмай тұрып X басылса, плата туралы сұрақты көрсету.
+      if (!isEnded) {
+        showSalePrompt();
+        return;
+      }
+
+      // Видео аяқталған соң сұрақ ашық тұрса, жауап берілгенше бетте қалу.
       if (prompt && !prompt.classList.contains('hidden')) return;
+
+      // Видео толық көріліп, "Жоқ" таңдалғаннан кейін X негізгі бетке шығарады.
       window.location.href = '/';
     }
 
