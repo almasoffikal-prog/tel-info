@@ -1921,16 +1921,16 @@
     }
 
     function handleGuideExit() {
-      // X батырмасы сілтеме ашылған алдыңғы қолданбаға/бетке қайтарады.
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        // Бет жаңа қойындыда ашылса, браузердің шығатын тарихы болмауы мүмкін.
-        window.location.replace('/');
-      }
+      // Нұсқаулық/1 жеке бет ретінде қалады: X негізгі сайтқа емес, нұсқаулық бетіне апарады.
+      window.location.replace('/нұсқаулық');
     }
 
-    // Артқа қайту батырмасын бұғаттамаймыз: браузер алдыңғы бетке табиғи түрде өтеді.
+    // Браузердің Back батырмасы да негізгі сайтқа шығармай, нұсқаулық бетіне қайтарады.
+    history.replaceState({ guideStandalone: true }, '', window.location.href);
+    history.pushState({ guideStandaloneGuard: true }, '', window.location.href);
+    window.addEventListener('popstate', () => {
+      window.location.replace('/нұсқаулық');
+    });
 
     function playVideo(autoStart = false) {
       if (isEnded) {
