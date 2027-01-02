@@ -1155,9 +1155,8 @@
     let isPlaying = false;
     let isEnded = false;
     const currentPath = decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
-    // Бұл бет /нұсқаулық/1 маршрутында тек видео ойнатқыш ретінде ашылады.
-    // Плата туралы сұрақ бұл видеода көрсетілмейді.
-    const isSaleLanding = false;
+    // Видео аяқталғаннан кейін «Плата сатасыз ба?» сұрағын көрсету.
+    const isSaleLanding = true;
     let salePromptAnsweredNo = false;
     let isMuted = false;
     let isScrubbing = false;
