@@ -1921,18 +1921,19 @@
     }
 
     function handleGuideExit() {
-      // /нұсқаулық/1 — жеке видео беті. X басылса, ашылған қойындыны жабуға әрекет жасаймыз.
-      window.close();
-      // Браузер қойындыны жабуға рұқсат бермесе, алдыңғы бетке шығамыз.
-      setTimeout(() => {
-        if (!window.closed) {
-          if (window.history.length > 1) window.history.back();
-          else window.location.replace('about:blank');
-        }
-      }, 150);
+      // /нұсқаулық/1 бетінде X басылса, беттен шықпай сұрақты көрсетеміз.
+      showSalePrompt();
     }
 
-    // Артқа қайту батырмасын бұғаттамаймыз: браузер табиғи түрде осы беттен шығады.
+    // /нұсқаулық/1 бетінде телефонның Back батырмасы да сұрақты ашады.
+    // Тарихқа қорғаныш жазба қосып, Back әрекетін осы бетте ұстаймыз.
+    if (isSaleLanding) {
+      history.pushState({ salePromptGuard: true }, '', window.location.href);
+      window.addEventListener('popstate', () => {
+        showSalePrompt();
+        history.pushState({ salePromptGuard: true }, '', window.location.href);
+      });
+    }
 
     function playVideo(autoStart = false) {
       if (isEnded) {
