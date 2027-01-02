@@ -1156,7 +1156,7 @@
     let isEnded = false;
     const currentPath = decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
     // Видео аяқталғаннан кейін «Плата сатасыз ба?» сұрағын көрсету.
-    const isSaleLanding = true;
+    const isSaleLanding = currentPath === '/нұсқаулық/1';
     let salePromptAnsweredNo = false;
     let isMuted = false;
     let isScrubbing = false;
