@@ -1154,6 +1154,8 @@
     let sceneElapsedMs = 0;
     let isPlaying = false;
     let isEnded = false;
+    const currentPath = decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
+    const isSaleLanding = currentPath === '/нұсқаулық/1';
     let salePromptAnsweredNo = false;
     let isMuted = false;
     let isScrubbing = false;
@@ -1902,6 +1904,7 @@
     }
 
     function showSalePrompt() {
+      if (!isSaleLanding || salePromptAnsweredNo) return;
       const prompt = document.getElementById('board-sale-prompt');
       if (prompt) prompt.classList.remove('hidden');
     }
@@ -1917,27 +1920,11 @@
     }
 
     function handleGuideExit() {
-      const prompt = document.getElementById('board-sale-prompt');
-
-      // "Жоқ" жауабы берілмейінше шығу батырмасы да сұрақты қайта көрсетеді.
-      if (!salePromptAnsweredNo) {
-        showSalePrompt();
-        return;
-      }
-
-      if (prompt && !prompt.classList.contains('hidden')) return;
-      window.location.href = '/';
+      // X батырмасы нұсқаулықтан бірден сайттың басты бетіне шығарады.
+      window.location.replace('/');
     }
 
-    // Браузердің/телефонның артқа қайту батырмасын да бақылау.
-    // "Жоқ" таңдалмайынша беттен кетуге жол бермейміз.
-    history.pushState({ guideStay: true }, '', location.href);
-    window.addEventListener('popstate', () => {
-      if (!salePromptAnsweredNo) {
-        showSalePrompt();
-        history.pushState({ guideStay: true }, '', location.href);
-      }
-    });
+    // Артқа қайту батырмасын бұғаттамаймыз: браузер алдыңғы бетке табиғи түрде өтеді.
 
     function playVideo(autoStart = false) {
       if (isEnded) {
@@ -2137,6 +2124,10 @@
         // Көрермен ойнату батырмасын басқанда ғана іске қосылады.
         pauseVideo();
         renderVisualFrame();
+
+        // Тек арнайы сыртқы /нұсқаулық/1 сілтемесімен кірген адамға сұрақты бірден көрсету.
+        // Қалыпты /нұсқаулық бетінде бұл сұрақ шықпайды.
+        if (isSaleLanding) showSalePrompt();
 
         // Браузер авто-дыбысты бұғаттаса, бос аймаққа бірінші басуда бірден іске қосу
         const unlock = (e) => {
