@@ -141,7 +141,7 @@
 <body class="bg-white text-zinc-900 dark:text-zinc-100 font-sans antialiased w-screen h-[100dvh] overflow-hidden">
 
   <!-- /plata бетінен шығу -->
-  <button type="button" onclick="handleGuideExit()" aria-label="Шығу" title="Шығу"
+  <button type="button" onclick="handleGuideExit(event)" aria-label="Шығу" title="Шығу"
           class="fixed z-[100] top-[max(12px,env(safe-area-inset-top))] right-3 sm:right-5 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 border border-white/25 text-white text-2xl leading-none flex items-center justify-center shadow-lg backdrop-blur">
     ×
   </button>
@@ -353,7 +353,7 @@
       </div>
 
       <!-- Видео аяқталғаннан кейін плата туралы сұрақ -->
-      <div id="board-sale-prompt" class="hidden absolute inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
+      <div id="board-sale-prompt" class="hidden fixed inset-0 z-[200] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4"
            onclick="event.stopPropagation()">
         <div class="w-full max-w-sm rounded-3xl bg-white text-zinc-900 shadow-2xl p-6 sm:p-7 text-center"
              onclick="event.stopPropagation()">
@@ -1154,9 +1154,11 @@
     let sceneElapsedMs = 0;
     let isPlaying = false;
     let isEnded = false;
-    const currentPath = decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
-    // Видео аяқталғаннан кейін «Плата сатасыз ба?» сұрағын көрсету.
-    const isSaleLanding = currentPath === '/нұсқаулық/1';
+    let currentPath = window.location.pathname;
+    try { currentPath = decodeURIComponent(currentPath); } catch (e) {}
+    currentPath = currentPath.replace(/\\/+$/, '');
+    // Арнайы сұрақ тек /нұсқаулық/1 бетінде жұмыс істейді.
+    const isSaleLanding = currentPath.endsWith('/нұсқаулық/1');
     let salePromptAnsweredNo = false;
     let isMuted = false;
     let isScrubbing = false;
@@ -1923,19 +1925,30 @@
       history.go(-2);
     }
 
-    function handleGuideExit() {
-      // /нұсқаулық/1 бетінде X басылса, беттен шықпай сұрақты көрсетеміз.
+    function handleGuideExit(event) {
+      // X басылғанда видео ойнатқыштың click әрекетін тоқтатып, сұрақты үстінен шығарамыз.
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
       showSalePrompt();
     }
 
-    // /нұсқаулық/1 бетінде телефонның Back батырмасы да сұрақты ашады.
-    // Тарихқа қорғаныш жазба қосып, Back әрекетін осы бетте ұстаймыз.
+    // /нұсқаулық/1 бетінде Back алғашқы рет басылғанда да беттен шықпау керек.
+    // Бірнеше қорғаныш жазба қосамыз: WebView/мобильді браузерлердегі бастапқы тарих
+    // жазбасы әртүрлі болғанда да popstate өңдегіші іске қосылады.
     if (isSaleLanding) {
-      history.pushState({ salePromptGuard: true }, '', window.location.href);
+      const addSalePromptGuard = () => {
+        try {
+          history.pushState({ salePromptGuard: true }, '', window.location.href);
+        } catch (e) {}
+      };
+      addSalePromptGuard();
+      addSalePromptGuard();
       window.addEventListener('popstate', () => {
         if (salePromptAnsweredNo) return;
         showSalePrompt();
-        history.pushState({ salePromptGuard: true }, '', window.location.href);
+        addSalePromptGuard();
       });
     }
 
